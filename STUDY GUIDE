@@ -1,11 +1,2809 @@
-# CEG 2350 – Comprehensive Exam Review Guide
-Comprehensive study guide for CEG 2350 – Operating Systems Concepts & Usage
+# CEG 2350 — Complete Exam Review Guide
+Comprehensive Study Guide for Operating Systems Concepts & Design · Linux / Unix system concepts and usage
 
-## TABLE OF CONTENTS
-# Part 1
-#
-#
-#
-#
-#
-#
+## Table of Contents
+ 
+1. [Exam map: what is on which exam](#0-exam-map)
+2. [Shells & the command line](#1-shells--the-command-line)
+3. [SSH & SSH keys](#2-ssh--ssh-keys)
+4. [Filesystem structure, files & directories, core commands](#3-filesystem-structure-files--directories-core-commands)
+5. [Users, groups, permissions, sudo](#4-users-groups-permissions-sudo)
+6. [Environment variables, PATH, aliases, shell config files](#5-environment-variables-path-aliases-shell-config-files)
+7. [Utility commands: diff, find, file, wc, sort, uniq, whereis, which…](#6-utility-commands)
+8. [I/O streams, redirection, pipes, quoting](#7-io-streams-redirection-pipes-quoting)
+9. [Executing scripts (4 ways)](#8-executing-scripts-four-ways)
+10. [Bash scripting](#9-bash-scripting)
+11. [Regular expressions](#10-regular-expressions)
+12. [grep, sed, awk](#11-grep-sed-awk)
+13. [Git / version control](#12-git--version-control)
+14. [Computer hardware & VMs](#13-computer-hardware--vms)
+15. [Boot process](#14-boot-process)
+16. [Disks, partitions, filesystems, mounting](#15-disks-partitions-filesystems-mounting)
+17. [Sectors, blocks, inodes, links, compression](#16-sectors-blocks-inodes-links-compression)
+18. [Process control](#17-process-control)
+19. [systemd, services, kernel](#18-systemd-services-kernel)
+20. [Final-review extras: programming, make, networking, firewalls, protocols](#19-final-review-extras)
+21. [**Filled-in command tables** (from your study doc)](#20-filled-in-command-tables)
+22. [Quiz bank with answers (Review 1 & Review 2)](#21-quiz-bank-with-answers)
+23. [Extra practice problems with solutions](#22-extra-practice-problems)
+24. [One-page cheat sheet & gotchas](#23-cheat-sheet--gotchas)
+25. [Self-test checklist](#24-self-test-checklist)
+
+---
+ 
+## Table of Contents
+ 
+0. [Exam map: what is on which exam](#0-exam-map)
+1. [Shells & the command line](#1-shells--the-command-line)
+2. [SSH & SSH keys](#2-ssh--ssh-keys)
+3. [Filesystem structure, files & directories, core commands](#3-filesystem-structure-files--directories-core-commands)
+4. [Users, groups, permissions, sudo](#4-users-groups-permissions-sudo)
+5. [Environment variables, PATH, aliases, shell config files](#5-environment-variables-path-aliases-shell-config-files)
+6. [Utility commands: diff, find, file, wc, sort, uniq, whereis, which…](#6-utility-commands)
+7. [I/O streams, redirection, pipes, quoting](#7-io-streams-redirection-pipes-quoting)
+8. [Executing scripts (4 ways)](#8-executing-scripts-four-ways)
+9. [Bash scripting](#9-bash-scripting)
+10. [Regular expressions](#10-regular-expressions)
+11. [grep, sed, awk](#11-grep-sed-awk)
+12. [Git / version control](#12-git--version-control)
+13. [Computer hardware & VMs](#13-computer-hardware--vms)
+14. [Boot process](#14-boot-process)
+15. [Disks, partitions, filesystems, mounting](#15-disks-partitions-filesystems-mounting)
+16. [Sectors, blocks, inodes, links, compression](#16-sectors-blocks-inodes-links-compression)
+17. [Process control](#17-process-control)
+18. [systemd, services, kernel](#18-systemd-services-kernel)
+19. [Final-review extras: programming, make, networking, firewalls, protocols](#19-final-review-extras)
+20. [**Filled-in command tables** (from your study doc)](#20-filled-in-command-tables)
+21. [Quiz bank with answers (Review 1 & Review 2)](#21-quiz-bank-with-answers)
+22. [Extra practice problems with solutions](#22-extra-practice-problems)
+23. [One-page cheat sheet & gotchas](#23-cheat-sheet--gotchas)
+24. [Self-test checklist](#24-self-test-checklist)
+-----------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+----------------------------------------------------------------------------------------------------------------------------------------- 
+## 0. Ex Map
+ 
+| Topic | Ex 1 | Ex 2 | Fin |
+|-------|:------:|:------:|:-----:|
+| Shells, SSH (command, options, key files, `authorized_keys`) | Y | Y | Y |
+| Filesystem structure (Linux/Mac/Windows), files vs dirs, core commands | Y | Y | Y |
+| Names & extensions, ownership, `rwx`, `chmod/chown/chgrp`, users/groups, `sudo` | Y | Y | Y |
+| Env variables (`HOME USER SHELL PATH`), aliases, `.bashrc`/`.profile` | Y | Y | Y |
+| `diff find file wc sort uniq whereis which` | Y | Y | Y |
+| IO streams & redirection (`< > >> \| tee`, fd 1 and 2) | Y | Y | Y |
+| Executing scripts (source / bash / `#!` / PATH) | Y | Y | Y |
+| Bash: variables, read, printf vs echo, args, `test`, if/for/while/case | Y | Y | Y |
+| Bash: `getopts`, functions | X | Y | Y |
+| Regex, `grep`, `sed`, `awk` | Y | Y | Y |
+| Git: clone over SSH, add/commit/push/pull/status | Y | Y | Y |
+| Git: branch/checkout/merge/`.gitignore` | X | X | Y |
+| Hardware (CPU, RAM, motherboard, disks, GPU) & VMs (hypervisor) | X | Y | Y |
+| Boot process (BIOS/UEFI → POST → bootloader → kernel → OS) | X | Y | Y |
+| Partition tables, `parted/gdisk/fdisk`, filesystems, mounting, `fstab` | X | Y | Y |
+| Process control (states, metadata, kill, jobs, tmux, `systemctl`, kernel, init) | X | Y | Y |
+| Devices, inodes, links, `du/df/mkfs`, `tar/gzip` | X | X | Y |
+| Programming/compilation/make, networking, firewalls, protocols | X | X | Y |
+-----------------------------------------------------------------------------------------------------------------------------------------
+
+ 
+## 1. Shells & the command line
+ 
+### 1.1 Terminology [NOTES]
+ 
+| Term | Meaning |
+|------|---------|
+| **Terminal** | Software application (emulator) that simulates a physical terminal; lets you interact with the system from anywhere, even remotely. Examples: Windows Terminal, macOS Terminal, GNOME Terminal, Konsole. |
+| **Console** | The *original hardware* (monitor + keyboard) directly linked to the computer; used for primary system access, boot messages, low-level tasks. |
+| **CLI** (Command Line Interface) | A way of interacting where you type commands as lines of text instead of clicking icons/buttons. `cd`, `ssh`, `git` are all CLIs. |
+| **Shell** | The *program* that interprets the commands typed into the CLI, runs them, and manages interaction between the user and the OS kernel. (Technically a GUI like Windows Explorer is a graphical shell.) |
+ 
+### 1.2 Common shells [NOTES][QUIZ]
+ 
+| Shell | OS / notes |
+|-------|-----------|
+| **bash** (Bourne-Again Shell) | Default for most Linux distros (incl. Ubuntu). Your scripts are mostly bash. |
+| **zsh** (Z shell) | Default on modern macOS (tied with bash). Also installable on Linux. |
+| **sh** (Bourne shell) | The original/POSIX shell; `#!/bin/sh`. On Ubuntu `/bin/sh` is actually `dash` [+]. |
+| **PowerShell** | Default for Windows; now cross-platform. Object-based. |
+| **cmd** (Command Prompt) | Older Windows shell. No `PS` in the prompt = you're probably in cmd, not PowerShell. |
+| fish, csh/tcsh, ksh [+] | Other shells; not a focus. |
+ 
+[QUIZ] **Quiz answers:** Linux shell → **bash** (also Z shell/zsh is a valid shell, but `PowerShell` and `cmd` are Windows). Windows command-line shell → **PowerShell**. Default shell of most modern Linux → **bash**.
+ 
+### 1.3 Reading the prompt [NOTES]
+ 
+```
+name@system:~/folder$        ← Linux bash
+```
+- `name@` → who you're signed in as
+- `@system` → the machine's hostname
+- `~/folder` → current directory (`~` = home)
+- **`$` = normal user**, **`#` = root user**
+```
+PS C:\Users\w010ked>         ← Windows PowerShell
+```
+- `PS` = PowerShell (no `PS` ⇒ likely `cmd`)
+- Title bar says **`Administrator: Windows PowerShell`** for admin mode, `Windows PowerShell` for normal.
+### 1.4 The "Shell Commandments" [NOTES]
+ 
+1. **Always read the output** of a command. *No output usually means it worked.* Ask: what did I run, what did it do, was it what I wanted?
+2. When asking for help, give **the command AND its output** (plus the steps you remember).
+A command will do one of three things: **succeed quietly**, **succeed and ask for more info**, or **error with a message**. Read errors carefully — they tell you *why* it couldn't run.
+ 
+### 1.5 Getting help [NOTES]
+ 
+| Tool | Use |
+|------|-----|
+| `command --help` (or `-h`) | Quick, concise options & usage |
+| `man command` | In-depth manual (descriptions, author, sometimes examples). Navigate: Space/`b` page, `/text` search, `n` next hit, `q` quit [+] |
+| `help command` | **Only for Bash built-ins** (`cd`, `echo`, `alias`…) |
+| `whatis command` | One-line description |
+| `type command` [+] | Tells you if it's a builtin, alias, function or file |
+| `apropos keyword` [+] | Search man page descriptions |
+ 
+> [!] Don't assume an option means the same thing across commands (`-r` vs `-R`, `-f`, `-p`…). Look them up.
+ 
+### 1.6 Core "essentials" command list [NOTES]
+ 
+`whoami` · `hostname` · `man` · `help` · `whatis` · `history` · `pwd` · `ls` · `cd` · `cat` · `touch` · `vim` & `nano` · `mkdir` · `cp` · `mv` · `rm` · `rmdir`
+ 
+Bonus: `vimtutor`, OpenVim, Vim Adventures.
+ 
+### 1.7 Quick shell identification [+]
+ 
+```bash
+echo $SHELL          # your login shell (path)
+echo $0              # the shell currently running
+cat /etc/shells      # shells installed/allowed
+ps -p $$             # process name of current shell
+```
+ 
+---
+ 
+## 2. SSH & SSH keys
+ 
+### 2.1 What SSH is [NOTES]
+ 
+**SSH (Secure Shell)** is a cryptographic network protocol that provides a **secure, encrypted connection** between two computers over an insecure network. Uses: secure remote command-line access, secure file transfer (SFTP, SCP). Default port **22** [QUIZ].
+ 
+### 2.2 Key pairs [NOTES]
+ 
+| Key | Where it lives | Shared? |
+|-----|----------------|---------|
+| **Private key** | On the **client** (the computer you connect *from*), typically `~/.ssh/` | **NEVER shared**, never sent over the network |
+| **Public key** | Placed on the **remote server** (in the remote user's `~/.ssh/authorized_keys`), or uploaded to services like GitHub | Can be shared freely |
+ 
+The server uses the public key to verify the client holds the matching private key — the private key never leaves the client.
+ 
+**Rules** [NOTES]
+- **Private keys** must be (1) in a file on the client system and (2) accessible **only by the user** — no access for group or others (⇒ `chmod 600 keyfile`). SSH refuses a key with loose permissions ("UNPROTECTED PRIVATE KEY FILE" [+]).
+- **Public keys** can be readable by anyone, added to a remote user's `~/.ssh/authorized_keys`, and shared with remote systems like GitHub.
+### 2.3 The command [NOTES]
+ 
+```bash
+ssh -i <private_key> username@hostname
+```
+- `private_key` — name/path of the private key on the **client** (local) system
+- `username` — the username on the **remote** system
+- `hostname` — hostname (e.g., `github.com`) or **public IP** of the **remote** system
+Examples:
+```bash
+ssh -i ~/.ssh/server_key admin@192.168.1.100
+ssh -i ~/.ssh/labsuser.pem ubuntu@54.12.34.56      # typical AWS Ubuntu instance
+ssh -p 2222 ubuntu@host                             # non-default port [+]
+ssh -v ubuntu@host                                  # verbose / debugging [+]
+```
+Other useful flags [+]: `-i` identity file, `-p` port, `-v` verbose, `-l user` (alt. to `user@`), `-L` port forward, `-X` X11 forwarding.
+ 
+### 2.4 The connection process (step by step) [NOTES]
+ 
+1. **Client attempts connection.** If the remote is offline or a firewall blocks SSH, you're denied.
+2. **Remote sends its fingerprint.** Client checks it against `~/.ssh/known_hosts` (list of server fingerprints; fingerprints generally shouldn't change). First time you connect you'll see:
+```
+   The authenticity of host 'example.com (93.184.216.34)' can't be established.
+   ECDSA key fingerprint is SHA256:...
+   Are you sure you want to continue connecting (yes/no)?
+```
+   Typing `yes` adds the fingerprint to the client's `~/.ssh/known_hosts`.
+3. **Login request.** Server looks in the remote user's `~/.ssh/authorized_keys` (list of all **public** keys) for a match to the private key. Password auth *may* still work but is no longer considered secure.
+4. **Challenge.** Server sends a message encrypted with the public key; client must decrypt it with the private key.
+5. **Response.** Client sends it back; server verifies success/failure.
+ 
+### 2.5 Generating keys [NOTES]
+ 
+```bash
+ssh-keygen -t ed25519 -C "comment here"
+```
+- `-t ed25519` → key type (ED25519 is a modern standard)
+- `-C "comment"` → a comment stored in the public key (for reference, e.g., your email)
+Creates `~/.ssh/id_ed25519` (**private**) and `~/.ssh/id_ed25519.pub` (**public**).
+View public key to copy it: `cat ~/.ssh/id_ed25519.pub`
+ 
+### 2.6 SSH files table [NOTES] (Lab 11 template)
+ 
+| File | Purpose |
+|------|---------|
+| `~/.ssh/config` | Client-side shortcuts: named host blocks (`Host`, `HostName`, `User`, `Port`, `IdentityFile`) |
+| `~/.ssh/id_rsa` | Default **private** key (RSA) |
+| `~/.ssh/id_rsa.pub` | Default **public** key (RSA) |
+| `~/.ssh/id_ed25519` | **Private** key (ED25519) |
+| `~/.ssh/id_ed25519.pub` | **Public** key (ED25519) |
+| `~/.ssh/authorized_keys` | On the **server**: list of public keys allowed to log in as that user |
+| `~/.ssh/known_hosts` | On the **client**: fingerprints of servers you've connected to before |
+ 
+Recommended permissions [+]: `~/.ssh` = `700`, private keys = `600`, `authorized_keys` = `600` (or `644`), `config` = `600`.
+ 
+### 2.7 `ssh config` file [NOTES] (Lab 08)
+ 
+```
+Host server1
+    HostName 192.168.1.100
+    User admin
+    IdentityFile ~/.ssh/server_key
+```
+Now `ssh server1` ≡ `ssh -i ~/.ssh/server_key admin@192.168.1.100`.
+ 
+| Option | Description |
+|--------|-------------|
+| `Host` | The nickname/alias for this block — what you type after `ssh` (`ssh server1`) |
+| `HostName` | The real hostname or IP address to connect to |
+| `User` | The username to log in as on the remote system |
+| `Port` | The remote port (default 22) |
+| `IdentityFile` | Path to the **private key** to use |
+ 
+- File location: `~/.ssh/config` (Windows: `C:\Users\<you>\.ssh\config`). You may have to create the `.ssh` folder and file yourself.
+- [QUIZ] **Quiz:** In the config above, the remote **username is `admin`** (not `server1`, not the IP, not the key name).
+### 2.8 Related: sftp / scp [+][NOTES]
+ 
+```bash
+scp file.txt ubuntu@host:/home/ubuntu/        # copy local → remote
+scp ubuntu@host:/path/file.txt .              # copy remote → local
+sftp ubuntu@host                              # interactive file transfer
+```
+`sftp` commands: `ls` (remote list), `lls` (local list), `cd` / `lcd` (remote / local change dir), `pwd` / `lpwd`, `put` (upload), `get` (download), `exit`.
+ 
+### 2.9 Windows note [NOTES]
+Place the `config` file in `C:\Users\yourusername\.ssh`. PowerShell has `ssh` built in on modern Windows.
+ 
+---
+ 
+## 3. Filesystem structure, files & directories, core commands
+ 
+### 3.1 Filesystem structure: Linux vs macOS vs Windows [NOTES][+]
+ 
+| Feature | Linux | macOS | Windows |
+|---------|-------|-------|---------|
+| Root | single tree rooted at `/` | single tree rooted at `/` | **multiple roots — drive letters** (`C:\`, `D:\`) |
+| Path separator | `/` | `/` | `\` |
+| Case sensitivity | **case-sensitive** | usually case-insensitive (APFS default) but case-preserving | case-insensitive (preserving) |
+| User homes | `/home/<user>` (root: `/root`) | `/Users/<user>` | `C:\Users\<user>` |
+| Programs | `/usr/bin`, `/bin`, `/opt` | `/Applications`, `/usr/bin` | `C:\Program Files`, `C:\Program Files (x86)` |
+| System config | `/etc` | `/etc` (→ `/private/etc`), `/Library` | Registry, `C:\Windows`, `C:\ProgramData` |
+| System files | `/boot`, `/lib`, `/sbin` | `/System` | `C:\Windows`, `C:\Windows\System32` |
+| Mounted drives | under `/mnt`, `/media` | `/Volumes` | new drive letter |
+| Devices | `/dev` | `/dev` | Device Manager (no file tree) |
+ 
+**Linux directory purposes** [NOTES][+] (be able to explain each)
+ 
+| Directory | Purpose |
+|-----------|---------|
+| `/` | Root of the whole tree. (The top directory is its own parent.) |
+| `/bin` | Essential user commands (`ls`, `cp`…) — often a symlink to `/usr/bin` |
+| `/sbin` | Essential system/admin commands (`fdisk`, `reboot`…) |
+| `/boot` | Kernel (`vmlinuz`), `initrd.img`, GRUB files |
+| `/dev` | Device files (`sda`, `null`, `zero`, `tty`…) |
+| `/etc` | System-wide configuration (`passwd`, `shadow`, `group`, `fstab`, `hosts`) |
+| `/home` | Regular users' home directories |
+| `/root` | The root user's home directory (**not** `/`) |
+| `/lib`, `/lib64` | Shared libraries needed by `/bin` and `/sbin` |
+| `/media`, `/mnt` | Mount points for removable media / temporary mounts |
+| `/opt` | Optional/third-party software |
+| `/proc` | Virtual FS exposing kernel & process info (`/proc/cpuinfo`) |
+| `/sys` | Virtual FS exposing devices/drivers |
+| `/run` | Runtime data since boot |
+| `/srv` | Data served by the system (web/ftp) |
+| `/tmp` | Temporary files (often cleared on reboot) |
+| `/usr` | User programs, libraries, docs (`/usr/bin`, `/usr/lib`, `/usr/share`) |
+| `/var` | Variable data: logs (`/var/log`), spool, caches |
+ 
+### 3.2 Files vs directories [NOTES]
+ 
+- A **directory** (folder) is a special file that maps names → inode numbers. Every directory has a **parent**; the top directory is the parent of itself.
+- `ls -lah` shows two dot entries:
+  - `.` = the directory itself
+  - `..` = its parent
+- `~` = your home directory [+]; `cd -` = previous directory [+]
+- `*` = wildcard (e.g., `/etc/*-release` matches anything ending in `-release` in `/etc`). Other globs [+]: `?` (one char), `[abc]` (one of a, b, c), `{a,b}` (brace expansion).
+- **Absolute path** = full path from root, no shortcuts: `/home/ubuntu/class-examples/my_file.txt`
+- **Relative path** = relative to where you are: `class-examples/my_file.txt`, `../..`
+[QUIZ] `ls ../..` → lists files **two directories up** from the current location.
+ 
+### 3.3 Rules of thumb [NOTES]
+- **Hidden** files/folders begin with `.` (e.g., `.bashrc`) — show with `ls -a`.
+- The shell is **case sensitive**.
+- Names with spaces/special characters need **quotes** (`"My File.txt"`) or backslash escapes.
+- A leading `#` makes the rest of the line a **comment**.
+### 3.4 Importance of names & extensions [NOTES][+]
+- Linux does **not require** extensions; the extension is just a naming convention (humans & some programs use it). Windows/macOS GUIs use extensions to pick the program to open a file.
+- The `file` command inspects a file's **content** (magic numbers), not its name, to tell you what it really is:
+```bash
+  file notes.txt        # notes.txt: ASCII text
+  file /bin/ls          # ELF 64-bit LSB pie executable...
+```
+- Good naming: avoid spaces (use `_` or `-`), avoid leading `-`, remember case matters, only `/` and NUL are illegal in a name, max 255 bytes per component [+].
+- Scripts conventionally end in **`.sh`** [QUIZ] (not required to run).
+### 3.5 Core file/directory commands
+ 
+| Command | What it does | Handy options |
+|---------|--------------|---------------|
+| `pwd` | Print working directory | |
+| `ls` | List directory contents | `-l` long, `-a` all (hidden), `-h` human sizes, `-R` recursive, `-t` by time, `-i` inode, `-d` dir itself, `-S` by size |
+| `cd dir` | Change directory | `cd` (home), `cd ..`, `cd -`, `cd ~` |
+| `mkdir dir` | Make directory | `-p` make parents |
+| `rmdir dir` | Remove **empty** directory only | |
+| `touch file` | Create empty file / update timestamp | |
+| `cp src dst` | Copy | `-r` recursive (dirs), `-i` prompt, `-p`/`-a` preserve attrs |
+| `mv src dst` | Move **or rename** | `-i` prompt |
+| `rm file` | Remove file(s) (**no recycle bin**) | `-r` recursive, `-f` force, `-i` prompt |
+| `cat file` | Print file contents (also concatenates) | `-n` number lines |
+| `head file` | First 10 lines | `-n 5` first 5 |
+| `tail file` | Last 10 lines | `-n 5`, **`-f`** follow (watch new lines live) |
+| `less file` | Scrollable pager (back & forward; `q` quit, `/pattern` search) | |
+| `more file` | Older, simpler pager (forward) | |
+| `ln target link` | Hard link | `-s` symbolic link |
+| `vim` / `nano` | Text editors | |
+ 
+[QUIZ] Quiz memory: **list**=`ls`, **make dir**=`mkdir`, **remove dir**=`rmdir`, **remove file**=`rm`, **copy**=`cp`, **move**=`mv`, **show contents**=`cat`, **print working dir**=`pwd`, **first 5 lines**=`head -n 5`, **follow log**=`tail -f`.
+ 
+`ls -l` long listing columns: `permissions  links  owner  group  size  mod-time  name` (see §4).
+ 
+### 3.6 vim survival kit [NOTES][+]
+ 
+| Mode / key | Action |
+|------------|--------|
+| (starts in) **Normal** mode | Movement/commands |
+| `i` / `a` / `o` | Enter **Insert** mode (before / after cursor / new line below) |
+| `Esc` | Back to Normal mode |
+| `:w` | Save |
+| `:q` | Quit (fails if unsaved changes) |
+| `:wq` or `ZZ` | Save and quit |
+| `:q!` | Quit **without** saving |
+| `dd` / `yy` / `p` | Delete(cut) line / yank(copy) line / paste |
+| `u` / `Ctrl+r` | Undo / redo |
+| `/word` then `n` | Search forward / next hit |
+| `:set number` | Show line numbers |
+| `x` | Delete character |
+| `gg` / `G` | Top / bottom of file |
+ 
+`nano`: `Ctrl+O` write out (then Enter), `Ctrl+X` exit.
+ 
+### 3.7 PowerShell ↔ Linux cheat (the one table that includes Windows) [NOTES]
+See [§20 Command tables](#20-filled-in-command-tables).
+ 
+---
+ 
+## 4. Users, groups, permissions, sudo
+ 
+### 4.1 Why ownership + permissions? [NOTES]
+Linux is **multi-user by design**. Which user can access which file is decided by two factors: **file ownership** and **file permission**.
+ 
+Use `ls -l name` or `stat name` to view them.
+ 
+### 4.2 Reading `ls -l` [NOTES]
+ 
+```
+-rwxrw-r-- 1 abhi itsfoss 457 Aug 10 11:55 agatha.txt
+```
+ 
+| Piece | Meaning |
+|-------|---------|
+| `-` (1st char) | **File type**: `-` regular file · `d` directory · `l` symbolic link · `b` block device · `c` character device |
+| `rwxrw-r--` | Permissions for **user / group / other** (3 chars each) |
+| `1` | Hard link count (default 1) |
+| `abhi` | **User owner** |
+| `itsfoss` | **Group owner** |
+| `457` | Size in bytes |
+| `Aug 10 11:55` | Last modification time |
+| `agatha.txt` | Name |
+ 
+**Permission letters:** `r` read · `w` write · `x` execute · `-` none. Always in order **r-w-x**, for **User, Group, Other** in that order.
+ 
+### 4.3 Numeric (octal) mode [NOTES]
+ 
+| Value | Perm |
+|-------|------|
+| 4 | `r` |
+| 2 | `w` |
+| 1 | `x` |
+| 0 | none |
+ 
+Add them per class. **Min = 0** (`---`), **max = 7** (`rwx`). Three digits = **owner, group, other**.
+ 
+| Octal | Symbolic | Octal | Symbolic |
+|:----:|:--------:|:----:|:--------:|
+| 0 | `---` | 4 | `r--` |
+| 1 | `--x` | 5 | `r-x` |
+| 2 | `-w-` | 6 | `rw-` |
+| 3 | `-wx` | 7 | `rwx` |
+ 
+Examples:
+- `chmod 755 script.sh` → `rwxr-xr-x` → user: rwx, group: r-x, other: r-x [QUIZ]
+- `chmod 644 file` → `rw-r--r--`
+- `chmod 740 file` → user `rwx`, group `r--`, other `---` [NOTES]
+- `chmod 751 program` → user `rwx`, group `r-x`, other `--x`
+- `chmod 600 key` → owner read/write only (SSH private keys)
+- `chmod 777` → everyone everything (avoid)
+### 4.4 Symbolic mode [NOTES]
+ 
+| Who | | Operator | | Perms | |
+|-----|--|----------|--|-------|--|
+| `u` user (owner) | | `+` add | | `r` | |
+| `g` group | | `-` remove | | `w` | |
+| `o` other | | `=` set exactly (override) | | `x` | |
+| `a` all (u+g+o) | | | | | |
+ 
+```bash
+chmod u+x file               # give owner execute
+chmod o-rw+x,u+x file        # others: remove r,w and add x; owner: add x
+chmod g=rx file              # group becomes exactly r-x
+chmod a=w snow.md            # everyone exactly write-only (-w--w--w-)
+chmod -R ug+w share          # recursively add write for user and group
+chmod +x script.sh           # add x for all (what you use to make a script runnable) [QUIZ]
+```
+ 
+**Lab 02 worked examples** [NOTES] (from the lab template)
+ 
+| Command | Meaning |
+|---------|---------|
+| `chmod u+r bubbles.txt` | Add read for the owner. |
+| `chmod u=rw,g-w,o-x banana.cabana` | Owner exactly `rw-`; remove write from group; remove execute from other. |
+| `chmod a=w snow.md` | All three classes set to **write only** (`-w--w--w-`) — nobody can even read it. |
+| `chmod 751 program` | Owner `rwx`, group `r-x`, other `--x`. |
+| `chmod -R ug+w share` | Recursively add write for user & group on `share` and everything in it. |
+ 
+### 4.5 Directory permissions [NOTES]
+ 
+Directories use the same bits but interpret them differently:
+ 
+| Bit | On a **directory** means |
+|-----|--------------------------|
+| `r` | Can **list** the names inside (`ls` works) |
+| `w` | Can **add / remove / rename** entries inside (create or delete files) — needs `x` too to actually work |
+| `x` | Can **enter** (`cd`) the directory, access items inside it by path, and see extended info (`ls -l`); "pass through" it to reach subdirectories |
+ 
+[!] To delete a file you need **`w` on its directory**, not on the file itself. A directory with `r` but no `x` lets you see names but not details/access.
+ 
+### 4.6 Who gets checked? [QUIZ][+]
+Linux picks **one** class: if you are the **owner** → owner bits apply; else if you are in the **group** → group bits; else **other**. It does not combine them.
+ 
+- [QUIZ] **Q25:** File `-rw-r--r--` owned by `john`, group `staff`. Can `mary` (in `staff`) edit it? **No** — group has only `r--`.
+- [QUIZ] **Q26:** Script `-rw-r--r--`; run with `./script.sh`? **No** — no execute bit.
+### 4.7 Special bits & umask [+]
+- **setuid (4xxx)**, **setgid (2xxx)**, **sticky bit (1xxx, e.g. `/tmp` shows `drwxrwxrwt`)**: sticky = only the owner (or root) can delete their files in a shared dir.
+- `umask 022` → new files `644`, new dirs `755`. (Files start from 666, dirs from 777, minus the umask.)
+### 4.8 Changing ownership [NOTES]
+ 
+```bash
+sudo chown alice file            # change owner
+sudo chown alice:developers file # change owner AND group
+sudo chown -R alice:dev dir      # recursive
+chgrp developers file            # change group only (owner can do it if they belong to that group)
+```
+[QUIZ] `chown` = change file **ownership**; `chmod` = change **permissions**. Only root (via `sudo`) can give a file to another owner.
+ 
+### 4.9 Types of users [NOTES]
+ 
+| Type | Description |
+|------|-------------|
+| **root** | The superuser (UID **0**); manages everything, can delete anything, update the system, assign rights. Prompt ends in `#`. Home is `/root`. |
+| **System users** | Run background services; they're **processes, not people** — you can't log in with them. |
+| **Regular users** | Normal people; get a shell; may be in the `sudo` (or admin) group to run commands as root. |
+ 
+### 4.10 `/etc/passwd` [NOTES]
+ 
+```
+mark:x:1001:1001:mark,,,:/home/mark:/bin/bash
+ 1   2  3    4      5        6         7
+```
+1. Username  2. Password (`x` = stored in `/etc/shadow`)  3. **UID**  4. **GID** (primary group)  5. **GECOS** (full name/comment)  6. **Home directory**  7. **Login shell**
+### 4.11 `/etc/shadow` [NOTES]
+ 
+```
+mark:$6$.n.:17736:0:99999:7:::
+  1     2      3   4   5   6 7 8 9
+```
+1. Username 2. **Encrypted password hash** 3. Last password change (days since epoch) 4. Min password age 5. Max password age 6. Warning period 7. Inactivity period 8. Account expiration date 9. Unused
+Readable only by root. Authentication is standardly checked against `/etc/passwd` + `/etc/shadow`.
+ 
+### 4.12 Groups & `/etc/group` [NOTES]
+ 
+- **Primary group**: the default group of a user (the GID recorded in `/etc/passwd`); every user has exactly one.
+- **Secondary groups**: additional groups. The notes state a user can have a maximum of **15** secondary groups.
+- Groups are stored in `/etc/group`:
+```
+users:x:100:kduncan,demo
+  1   2  3       4
+```
+1. Group name 2. Password (typically none → `x`) 3. **GID** 4. Members (comma-separated)
+### 4.13 User & group management commands [NOTES][+]
+ 
+| Command | Purpose |
+|---------|---------|
+| `sudo adduser alice` | **Friendly** Debian/Ubuntu tool: creates user, home dir, primary group, prompts for password. |
+| `sudo useradd -m alice` | Low-level tool; **needs `-m`** to create the home directory; no password prompt (use `passwd`). |
+| `sudo deluser alice` | Remove a user (`--remove-home` to delete home). `userdel` is the low-level equivalent (`-r` removes home). |
+| `sudo groupadd developers` / `addgroup` | Create a group |
+| `sudo groupdel developers` | Delete group |
+| `sudo groupmod -n new old` | Modify group (rename, GID) |
+| `sudo usermod -aG developers alice` | **Add** alice to the supplementary group `developers` |
+| `sudo adduser alice developers` | Also adds a user to a group on Debian/Ubuntu |
+| `passwd [user]` | Change password |
+| `su - user` | Switch user (login shell). `su -` → root. `exit` returns. |
+| `id [user]` | Show UID, GID, groups |
+| `groups [user]` | List groups |
+| `who` / `w` | Who is logged in |
+| `getent passwd` / `getent group` | Query user/group databases |
+| `finger user` | Info about a user (may need installing) |
+| `whoami` | Current username |
+ 
+[QUIZ] **Q27:** Add alice to developers → **`usermod -a -G developers alice`**.
+[!] **`-a` (append) is crucial.** `usermod -G developers alice` *without `-a`* **replaces** all her supplementary groups.
+[!] Argument order: `usermod -aG <group> <user>` (group first, user last).
+ 
+**Naming rules** [NOTES][+] (Debian/Ubuntu `adduser` defaults): usernames/groups are **case-sensitive**, normally **lowercase**, start with a letter (or underscore), contain only letters, digits, `-` and `_`, no spaces/colons, max 32 characters. Names must be unique. (Windows local account names have different rules — e.g., case-insensitive, can contain spaces.)
+ 
+### 4.14 `sudo` and the root user [NOTES]
+ 
+- `sudo` lets a user run commands with **administrator (root) privileges without logging in as root**.
+- To use `sudo`, a user must be in a sudo-enabled group (`sudo` on Ubuntu) **or** be listed in the **sudoers** file.
+- Edit the sudoers file **only with `visudo`** (it syntax-checks; a bad edit can lock you out).
+- The **sudoers file** = central policy configuration; the **`sudo` group** = a convenient default mechanism defined inside it.
+- Files created with `sudo touch x` are **owned by root** (the command ran as root) — compare with a file made as `ubuntu` (owned by `ubuntu`). A file created in a shared directory by root may not be editable by group members unless permissions allow ⇒ the Lab 02 "sudo make me a sandwich" exercise.
+Lab 02 flow [+]: `sudo adduser BOB` → home is `/home/BOB` → `su - BOB` → `exit` to return.
+Making a shared directory writable by a group: `sudo groupadd squad` → `sudo usermod -aG squad BOB` → `sudo chgrp squad share` → `sudo chmod g+w share` (dir needs `w` **and** `x` for the group). New group membership applies at **next login**.
+Modify ownership to make `ubuntu` the owner and `squad` the group, both able to view/edit: `sudo chown ubuntu:squad madewithsudo.txt` and `chmod 660 madewithsudo.txt` (or `ug+rw`).
+ 
+### 4.15 Permissions across OSes [NOTES]
+- **Linux:** rwx for user/group/other (+ ACLs).
+- **macOS:** Unix-style permissions (same `chmod`/`chown`) plus ACLs, and Finder "Get Info" sharing.
+- **Windows (NTFS):** ACLs — per-user/group Allow/Deny entries: Full control, Modify, Read & execute, Read, Write. Not rwx bits.
+
+---
+ 
+## 5. Environment variables, PATH, aliases, shell config files
+ 
+### 5.1 Environment variables [NOTES]
+**Dynamic named values that affect how processes behave** — a global "settings dictionary" that programs read. Format: `NAME=value`; by convention **UPPERCASE**.
+ 
+| Variable | Purpose |
+|----------|---------|
+| `$PATH` | Colon-separated list of directories searched for commands |
+| `$HOME` | Current user's home directory |
+| `$USER` | Name of the logged-in user |
+| `$SHELL` | Path to the user's shell binary (e.g., `/bin/bash`) |
+| `$PWD` | Present working directory |
+ 
+Other useful [+]: `$OLDPWD`, `$HOSTNAME`, `$LANG`, `$EDITOR`, `$PS1` (prompt), `$?` (last exit status), `$$` (current shell PID).
+ 
+**Shell variable vs environment variable** [NOTES]
+- **Shell variable:** exists only in the current shell session; a child process/sub-shell does **not** see it.
+- **Environment variable:** *exported*; **inherited by child processes**.
+```bash
+MY_SETTING="Dark Mode"      # local (shell) variable
+export MY_SETTING           # now an environment variable
+export API_KEY="123"        # assign + export in one step
+```
+ 
+**Viewing / setting**
+- `printenv` — list all environment variables (`printenv HOME` for one)
+- `echo $NAME` — show one
+- `env` — list variables, or run a program in a modified environment
+- `set` [+] — lists shell variables + functions
+- `unset VAR` [+] — remove
+**Inheritance rule (parent → child, never upward)** [NOTES]
+- A script **can** see variables exported by the terminal that launched it.
+- A script's variable changes are **not visible** to the parent terminal afterward — unless you `source` the script (so it runs in your current shell).
+- [!] Changing `$PATH` inside a normally-run script won't stick in your terminal.
+**Persistence** [NOTES] — `export VAR=...` on the command line dies when the window closes. To persist, put it in a config file:
+```bash
+echo 'export API_KEY="12345-abcde"' >> ~/.bashrc
+source ~/.bashrc      # apply immediately
+```
+ 
+### 5.2 PATH [NOTES]
+ 
+`$PATH` is a **search map**: when you type a command (that isn't a builtin or alias), Bash searches each directory in `$PATH` **left to right** and runs the **first match**. If none: `command not found`.
+ 
+```bash
+echo $PATH
+# /usr/local/bin:/usr/bin:/bin:/usr/games
+which python3     # /usr/bin/python3
+```
+ 
+**Modify PATH**
+```bash
+export PATH=$PATH:/home/user/my_scripts      # temporary (this session) — append
+export PATH=/home/user/my_scripts:$PATH      # prepend (override system commands)
+```
+- [!] **Always include `$PATH`** in the new value. `export PATH=/home/user/my_scripts` **overwrites** everything and `ls`/`cd`-style commands "disappear" until you restart the terminal.
+- Make permanent: append the `export` line to `~/.bashrc` and `source ~/.bashrc`.
+- **Appending** = safer (system dirs first). **Prepending** = your folder wins (overrides).
+- **Why `./script.sh`?** Linux does **not** include the current dir (`.`) in PATH for security (a malicious file named `ls` could hijack commands). `./` tells Bash "don't search PATH; run it from right here". Windows historically included the current dir.
+- **Never put `.` in your PATH.**
+### 5.3 Shell configuration files [NOTES]
+ 
+Which file loads depends on **how the shell started**.
+ 
+| File | Scope | Shell type | Use case |
+|------|-------|-----------|----------|
+| `/etc/profile` | All users | Login | Global env vars |
+| `~/.bash_profile` (or `~/.bash_login`, `~/.profile`) | One user | **Login** | Often just calls `.bashrc` |
+| `~/.bashrc` | One user | **Non-login interactive** | **Aliases, functions, prompt (`PS1`), PATH additions** |
+| `/etc/bash.bashrc` | All users | Non-login | Global bashrc |
+| `~/.bash_logout` | One user | Login (on exit) | Cleanup |
+ 
+- **Login shell:** you physically log in (SSH or console). Reads `/etc/profile`, then the **first** of `~/.bash_profile`, `~/.bash_login`, `~/.profile` that exists.
+- **Non-login shell:** opening a new terminal window in an already-logged-in desktop, or typing `bash` in a terminal. Reads `~/.bashrc`.
+- Login shells **don't** automatically read `.bashrc`, so `.bash_profile`/`.profile` usually contains:
+```bash
+  if [ -f ~/.bashrc ]; then
+      . ~/.bashrc
+  fi
+```
+- **Modular tip:** put aliases in `~/.bash_aliases` and have `.bashrc` source it.
+- **Apply changes** without restarting: `source ~/.bashrc` **or** `. ~/.bashrc`.
+- `/etc/profile` and `/etc/bash.bashrc` affect **every user** — use sparingly.
+### 5.4 Aliases & customizations [NOTES]
+ 
+```bash
+alias ll='ls -la'          # create (no spaces around =)
+alias                      # list all aliases
+unalias ll                 # remove
+alias rm='rm -i'           # safer rm
+```
+- Aliases made at the prompt vanish when the shell closes — put them in `~/.bashrc`.
+- Other customizations: functions, `PS1` prompt, PATH additions, history settings.
+- Lookup order for a command word [+]: **alias → function → builtin → `$PATH` file**. `type cmd` shows which.
+### 5.5 Finding commands: `which`, `type`, `whereis` [NOTES]
+ 
+| Command | Shows |
+|---------|-------|
+| `which cmd` | The path of the executable that would run (searches `$PATH`) |
+| `type cmd` | How the shell interprets it: alias / builtin / function / file |
+| `whereis cmd` | Binary **plus** source and man-page locations |
+ 
+---
+ 
+## 6. Utility commands
+ 
+| Command | Purpose | Key options / examples |
+|---------|---------|------------------------|
+| `diff a b` | Show line differences between two files | `-u` unified, `-y` side by side, `-r` recurse dirs, `-q` just say if differ. Output: `<` = line only in **file 1**, `>` = line only in **file 2**; `3c3` change, `5a6` add, `8d7` delete. No output = identical. |
+| `find path …` | Search the filesystem by attributes | `find . -name "*.txt"` · `-iname` (case-insens.) · `-type f` / `d` · `-size +10M` · `-mtime -7` (modified <7 days) · `-user alice` · `-perm 644` · `-maxdepth 2` · `-exec cmd {} \;` · `-delete` |
+| `file name` | Identify type **by content** | `file *` |
+| `wc` | Count | `-l` lines · `-w` words · `-c` bytes · `-m` chars. `wc -l file`. Used in `who \| wc -l`. |
+| `sort` | Sort lines | `-n` numeric · `-r` reverse · `-u` unique · `-k2` by 2nd field · `-t:` set delimiter · `-h` human sizes |
+| `uniq` | Collapse **adjacent** duplicate lines | `-c` count · `-d` only dups · `-u` only uniques. [!] Input must be **sorted** first: `sort f \| uniq -c` |
+| `whereis` / `which` | Locate commands | see §5.5 |
+| `cut` | Extract columns | `cut -d: -f1 /etc/passwd` (`-d` delimiter, `-f` field), `-c1-5` chars |
+| `paste` | Merge files side by side (lines) | `paste a b` |
+| `join` | Join files on a common field (like SQL join; inputs sorted) | `join a b` |
+| `head` / `tail` | First / last lines | `head -n 5`, `tail -n 20`, `tail -f log` |
+| `less` / `more` | Pager | |
+| `tee` | Copy stdin to **stdout and a file** | `cmd \| tee out.txt`, `tee -a` appends |
+| `history` | Command history | `!!` last cmd, `!n` nth, `Ctrl+r` search |
+| `date`, `echo`, `printf` | | |
+| `du` | Disk **usage** of files/dirs | `du -sh /home/user` (summary, human-readable) [QUIZ] |
+| `df` | Disk **free** per filesystem | `df -h` [QUIZ] |
+| `strings file` | Print readable text inside binary/raw data | Lab 08 |
+| `stat file` | Full inode metadata | |
+ 
+Classic pipeline [+]: most frequent words →
+```bash
+cat file | tr -s ' ' '\n' | sort | uniq -c | sort -nr | head
+```
+ 
+---
+ 
+## 7. I/O streams, redirection, pipes, quoting
+ 
+### 7.1 The three standard streams [NOTES]
+In Linux "everything is a file." Every process automatically gets three data pipelines, each with a numeric **file descriptor (FD)**:
+ 
+| Name | FD | Description | Default destination |
+|------|:--:|-------------|---------------------|
+| **stdin** | `0` | Standard input | Keyboard |
+| **stdout** | `1` | Standard output (success/normal) | Terminal screen |
+| **stderr** | `2` | Standard error (failure/diagnostics) | Terminal screen |
+ 
+### 7.2 Redirection operators [NOTES]
+ 
+| Operator | Meaning | Example |
+|----------|---------|---------|
+| `>` | Redirect stdout, **overwrite** the file | `echo "Hello World" > greetings.txt` [QUIZ] |
+| `>>` | Redirect stdout, **append** | `echo "Log: $(date)" >> activity.log` |
+| `2>` | Redirect **stderr** (overwrite) | `ls /nope 2> error.log` |
+| `2>>` | Redirect stderr, append | `cat doesnotexist 2>> hush.txt` |
+| `<` | Feed a file to **stdin** | `sort < names.txt` |
+| `<<` | **Heredoc** — multi-line input until a delimiter label | see below |
+| `<<<` | Here-string [+] | `grep x <<< "text"` |
+| `\|` | **Pipe**: stdout of left → stdin of right | `cat names.txt \| grep "Alice"` |
+| `tee` | Write stdin to **both** a file and stdout | `ls \| tee list.txt` |
+| `&>` | stdout **and** stderr to same file (modern Bash) | `./myscript.sh &> all.log` |
+| `> f 2>&1` | stdout to f, then stderr to wherever stdout goes (traditional, portable) | `./myscript.sh > all.log 2>&1` |
+| `> a 2> b` | Split: success to `a`, errors to `b` | `./s.sh > success.log 2> failure.log` |
+| `/dev/null` | "Black hole" — discard output | `cmd > /dev/null 2>&1` |
+ 
+[!] `2>&1` order matters: `cmd > file 2>&1` Y (both to file) vs `cmd 2>&1 > file` X (errors still go to the screen).
+[!] `>` **destroys** existing file contents instantly; `>>` keeps them.
+ 
+**Input redirection – reading a file line by line** [NOTES]
+```bash
+while read LINE; do
+  echo "Processing: $LINE"
+done < input_file.txt
+```
+ 
+**Heredoc** [NOTES]
+```bash
+cat << EOF
+----------------------------------
+   SYSTEM STATUS REPORT
+   Date: $(date)
+   User: $USER
+----------------------------------
+EOF
+```
+`EOF` is just a label (convention). Quote it (`<< "DONE"`) to stop variable expansion inside [+] (Lab 03: `cat << "DONE" > here.txt`).
+ 
+**Pipe** — `cat` writes the file to stdout; `|` catches stdout and feeds it to `grep` as stdin.
+ 
+### 7.3 Lab 03 redirection explanations [NOTES][+]
+ 
+| Command | Explanation |
+|---------|-------------|
+| `printenv HOME > thishouse` | Writes the value of `HOME` (e.g. `/home/ubuntu`) into file `thishouse` (overwriting it). |
+| `cat doesnotexist 2>> hush.txt` | `cat` fails; the **error message** (stderr) is appended to `hush.txt` instead of the screen. |
+| `cat nums.txt \| sort -n >> all_nums.txt` | Sorts numbers numerically and appends the sorted result to `all_nums.txt`. |
+| `cat << "DONE" > here.txt` | Heredoc: everything typed until a line `DONE` is written (literally, no expansion) to `here.txt`. |
+| `ls -lt ~ \| head` | Long listing of home sorted newest-first, showing only the first 10 lines. |
+| `history \| grep ".md"` | Searches your command history for commands containing `.md` (the `.` is a regex wildcard here). |
+ 
+### 7.4 Quoting = functional control [NOTES]
+ 
+| Feature | Single quotes `' '` | Double quotes `" "` |
+|---------|:------------------:|:-------------------:|
+| Variable expansion `$VAR` | X literal | Y |
+| Command substitution `$(…)` / backticks | X literal | Y |
+| Backslash escapes | X literal | Y |
+| Word splitting by spaces | prevented | prevented |
+ 
+```bash
+NAME="Gemini"
+echo 'Hello $NAME'   # Hello $NAME        (literal string)
+echo "Hello $NAME"   # Hello Gemini       (interpretive string)
+```
+- **Single quotes** = literal ("hands-off"). You can't put a `'` inside them.
+- **Double quotes** = interpretive; still expand `$`, backticks, `\`.
+- **Backticks** `` `cmd` `` or **`$(cmd)`** = **command substitution** — run the command and substitute its output. `$(…)` is the modern standard (nests easily).
+```bash
+  CURRENT_DIR=$(pwd)
+  echo "Today is $(date)"
+  USER_COUNT=$(who | wc -l)
+```
+- **Why quote variables?** If `FILE="My Resume.pdf"`, `ls $FILE` looks for **two** files (`My`, `Resume.pdf`); `ls "$FILE"` treats it as one.
+- Backslash `\` escapes a single character [+].
+---
+ 
+## 8. Executing scripts (four ways)
+ 
+Assume `script.sh` starts with `#!/bin/bash`.
+ 
+| # | Method | Needs `x` bit? | Needs shebang? | Runs in | Notes |
+|---|--------|:--------------:|:--------------:|---------|-------|
+| 1 | `source script.sh` **or** `. script.sh` | No | No | **Current shell** | Variables, `cd`, `export` **persist** in your session. This is how `.bashrc` changes are applied. |
+| 2 | `bash script.sh` | No | No (shebang ignored; it's just a comment) | **New child** bash | You choose the interpreter explicitly. |
+| 3 | `./script.sh` | **Yes** (`chmod +x`) | **Yes** (to pick interpreter) | **Child** process | `./` = "this directory" because `.` isn't in PATH. |
+| 4 | `script.sh` (by name, from anywhere) | **Yes** | Yes | Child | Put the script's directory in `$PATH` (`export PATH=$PATH:~/scripts`), then it runs like any command. |
+ 
+[QUIZ] **Quiz:** Make a script executable → `chmod +x script.sh`. A script with `-rw-r--r--` **cannot** be run with `./script.sh` (no execute permission) — but `bash script.sh` and `source script.sh` would still work because they only need **read**.
+ 
+**Shebang** [NOTES] — `#!` is the first two bytes of an executable file; the kernel's `execve(2)` system call reads it to choose the interpreter:
+ 
+| Shebang | Interpreter |
+|---------|-------------|
+| `#!/bin/sh` | Bourne shell (or compatible), assumed in `/bin` |
+| `#!/bin/bash` | Bash |
+| `#!/usr/bin/pwsh` | PowerShell |
+| `#!/usr/bin/env python3` | Python found via `env`'s PATH search (portable) |
+ 
+[QUIZ] Correct line: **`#!/bin/bash`** (not `#/bin/bash`, which is just a comment).
+ 
+**Parent/child consequence** [NOTES]: scripts run via methods 2–4 are children; their variable/`cd`/PATH changes vanish when they exit. Only `source`/`.` changes your current shell.
+ 
+---
+ 
+## 9. Bash scripting
+ 
+### 9.1 Variables [NOTES][QUIZ]
+```bash
+CITY="Dayton"        # Y NO spaces around =
+CITY = "Dayton"      # X error: bash tries to run a command named CITY
+echo $CITY           # access with $ ; quote it: "$CITY"
+```
+- [QUIZ] `name="John"` is the correct definition (not `var name = "John"`, `name := "John"`, or `let name = "John"`).
+- Quote variables (`"$VAR"`) so spaces don't split them.
+- Bash stores everything as **text**; arithmetic uses `$((…))` [+]: `X=$((3+4))`, `((COUNT++))`.
+- Command output into a variable: `TODAY=$(date +%F)`.
+- Default values [+]: `${VAR:-default}`.
+### 9.2 Arguments (positional parameters) [NOTES]
+ 
+Run as `./script.sh hello 123`:
+ 
+| Variable | Meaning |
+|----------|---------|
+| `$0` | Name of the script itself |
+| `$1` … `$9` | 1st through 9th argument (`${10}` for 10+) |
+| `$#` | **Number** of arguments |
+| `$@` | **All** arguments (each a separate word when quoted `"$@"`) |
+| `$*` [+] | All arguments as one string when quoted |
+| `$?` [+] | Exit status of last command (0 = success) |
+| `$$` [+] | PID of the current shell/script |
+| `shift` [+] | Drop `$1`, shift the rest down |
+ 
+### 9.3 Reading input — `read` [NOTES][QUIZ]
+```bash
+echo "Enter your username:"
+read USERNAME                 # [QUIZ] read username  → stores into variable
+echo "Welcome, $USERNAME"
+```
+| Flag | Effect |
+|------|--------|
+| `-p "text"` | **Prompt** on same line |
+| `-s` | **Silent** (hide typing — passwords) |
+| `-t N` | **Timeout** after N seconds |
+| `-n N` | Stop after **N characters** |
+ 
+```bash
+read -p "Username: " USERNAME
+read -sp "Password: " PASSWORD
+echo -e "\nLogin successful for $USERNAME."
+```
+[QUIZ] Quiz: user input → **`read`**; store into `username` → **`read username`**.
+ 
+### 9.4 `echo` vs `printf` [NOTES]
+ 
+| | `echo` | `printf` |
+|--|--------|----------|
+| Newline | **Adds automatically** | **Does not** — you add `\n` |
+| Options | `-n` no trailing newline; `-e` enable backslash escapes (`\n`, `\t`) | Format string like C |
+| Portability | Behavior varies between shells/distros | **More reliable** across systems |
+| Syntax | `echo "text"` | `printf "format" values` |
+ 
+| Format | Meaning |
+|--------|---------|
+| `%s` | String |
+| `%d` | Decimal integer |
+| `%f` | Float |
+| `\n` | Newline |
+| `%-10s` | String left-aligned in 10-char column |
+ 
+```bash
+printf "%-10s %-10s\n" "USER" "ID"
+printf "%-10s %-10s\n" "admin" "1001"
+```
+[QUIZ] `echo` "prints a message to the console."
+ 
+### 9.5 Conditionals & `test` [NOTES]
+ 
+`if` uses the `test` command, usually written `[ ]` (or extended `[[ ]]`). [!] **Spaces required** inside brackets: `[ $A == $B ]` — `[` is a *command* and `]` its last argument.
+ 
+```bash
+if [ "$1" -gt 10 ]; then
+  echo "That's a big number."
+elif [ "$1" -eq 10 ]; then
+  echo "Exactly ten."
+else
+  echo "Too small."
+fi
+```
+[QUIZ] Correct if/else structure: `if [ "$var" -eq 1 ]` / `then` / `else` / `fi` (not braces, not Python-style colons).
+ 
+**`test` operators**
+ 
+| Type | Operator | Meaning |
+|------|----------|---------|
+| **Strings** | `==` (or `=`) | equal |
+| | `!=` | not equal |
+| | `-z "$s"` | is empty |
+| | `-n "$s"` [+] | is not empty |
+| **Integers** | `-eq` `-ne` | equal / not equal |
+| | `-gt` `-ge` | greater than / greater or equal |
+| | `-lt` `-le` | less than / less or equal |
+| **Files** | `-e path` | **exists** (any type) |
+| | `-f path` | exists and is a **regular file** |
+| | `-d path` | exists and is a **directory** |
+| | `-r` `-w` `-x` [+] | readable / writable / executable |
+| | `-s` [+] | exists and size > 0 |
+| | `-L` [+] | is a symbolic link |
+| **Logic** [+] | `!` | NOT |
+| | `-a` / `-o` (or `&&` / `\|\|` between brackets) | AND / OR |
+ 
+[!] In `[ ]`, `>` and `<` are **redirections** — use `-gt`/`-lt` for numbers. [QUIZ] "Greater than" → **`-gt`**. String comparison → **`==`**. Directory check → **`-d`**. File exists → **`[ -e filename ]`** / `test -e file`.
+ 
+**Safe-read pattern** [QUIZ] (Q21 — both correct)
+```bash
+if [[ -f $filename ]]; then cat $filename; fi    # exists AND is regular file
+if [[ -e $filename ]]; then cat $filename; fi    # exists (any type)
+# -d would be wrong: it checks for a DIRECTORY
+```
+ 
+`[[ ]]` extras [+]: pattern matching (`[[ $x == a* ]]`), regex (`[[ $x =~ ^[0-9]+$ ]]`), no word splitting.
+ 
+### 9.6 Loops [NOTES][QUIZ]
+ 
+**for** (list)
+```bash
+for ITEM in Apple Banana Cherry; do
+  echo "I like $ITEM"
+done
+ 
+for i in {1..5}; do echo $i; done       # [QUIZ] brace-expansion range
+for ((i=1; i<=5; i++)); do echo $i; done  # C-style [+]
+for f in *.txt; do echo "$f"; done        # glob [+]
+```
+**while** — repeat **as long as** the condition is **true** [QUIZ]
+```bash
+COUNT=1
+while [ $COUNT -le 3 ]; do
+  echo "Count is $COUNT"
+  ((COUNT++))
+done
+```
+**until** [+][QUIZ] (Review 1 Q18 answer = *until loop*) — repeat **until** the condition becomes **true** (runs while it's false):
+```bash
+N=1
+until [ $N -gt 3 ]; do echo $N; ((N++)); done
+```
+`break` exits a loop; `continue` skips to the next iteration [+].
+ 
+Read file lines: `while read LINE; do …; done < file.txt`.
+ 
+### 9.7 `case` [NOTES][+]
+Matches a value against patterns; each branch ends with **`;;`**; `*)` is the default; `esac` ends it.
+```bash
+read -p "pick a door (1 or 2): " pick
+case $pick in
+  1) echo "You win a car!" ;;
+  2) echo "You win a bag of dirt!" ;;
+  *) echo "Not a valid entry"; exit 1 ;;
+esac
+ 
+case $digit in
+  [0-9]) echo "single digit" ;;
+  y|Y|yes) echo "yes" ;;      # | = OR between patterns
+  *) echo "invalid" ;;
+esac
+```
+`case` matches **glob patterns/values**, not numeric ranges like if/elif.
+ 
+### 9.8 Functions [NOTES]
+Keep code **DRY**. No formal parameter list — use `$1`, `$2`… inside.
+```bash
+greet_user() {
+  echo "Hello, $1! You are looking at the $2 directory."
+}
+greet_user "Admin" "/home/user"        # call it
+```
+- Use **`local`** for variables inside functions so you don't clobber globals: `local MY_VAR="value"`.
+- Functions return an **exit status** (`return 0-255`); to "return" text, `echo` it and capture with `$(func)` [+].
+**Argument scoping** [NOTES] — `$1` inside a function is the **function's** first argument, **not** the script's. `$0` is still the script name.
+ 
+| Feature | Script arguments | Function arguments |
+|---------|------------------|--------------------|
+| Source | User/terminal | The caller (script) |
+| Lifetime | Whole script run | Only while function runs |
+| `$0` | Script name | **Still** script name |
+| Access | Direct | Indirect — must be passed |
+ 
+Passing script args down:
+ 
+| Call | Effect |
+|------|--------|
+| `my_func "$1"` | Passes only the script's 1st arg |
+| `my_func "$@"` | Passes **all** script args |
+| `my_func "static" "$2"` | Hard-coded `$1`, script's `$2` becomes function's `$2` |
+ 
+### 9.9 Exit codes & comments [NOTES]
+- `0` = success; non-zero = failure. Set with `exit 1`. Check with `$?`.
+- `#` starts a comment; explain **why**, not just what.
+### 9.10 `getopts` — parsing flags [NOTES] (Exam 2)
+Use flags (`-f file.txt`, `-v`) instead of relying on argument order.
+ 
+- **Optstring**: allowed letters, e.g. `":n:v"`. A letter followed by **`:`** = **requires an argument**. A letter alone = **toggle** flag.
+- **`$OPTARG`** = value of the flag's argument. **`$OPTIND`** = index of next unprocessed argument.
+- A leading **`:`** in the optstring = **silent error mode** (you handle errors).
+```bash
+#!/bin/bash
+NAME="Guest"
+VERBOSE=false
+ 
+while getopts ":n:v" opt; do
+  case $opt in
+    n) NAME="$OPTARG" ;;
+    v) VERBOSE=true ;;
+    \?) echo "Invalid option: -$OPTARG" >&2; exit 1 ;;
+    :)  echo "Option -$OPTARG requires an argument." >&2; exit 1 ;;
+  esac
+done
+ 
+shift $((OPTIND -1))      # discard parsed flags; $1 is now first non-flag arg
+ 
+if [ "$VERBOSE" = true ]; then echo "Verbose mode is ON."; fi
+echo "Hello, $NAME!"
+```
+ 
+| Optstring char | Meaning | Example |
+|----------------|---------|---------|
+| `a` | Flag, no argument | `-a` |
+| `a:` | Flag **with required argument** | `-a "some value"` |
+| `:` at start | Silent error mode | Bash doesn't print its own errors |
+| `\?` (case branch) | Catch-all for **unknown** flag | `-z` |
+| `:` (case branch) | **Missing argument** error | `-n` with nothing after |
+ 
+**Why `shift $((OPTIND -1))`?** After parsing, `OPTIND` points to the next unprocessed arg. Shifting removes the flags so a trailing `README.txt` becomes `$1`.
+ 
+[QUIZ] **Q22** — script with `-h` (help), `-f` (filename), `-n` (number). To set filename `data.txt` and number `42`:
+```bash
+./script.sh -f data.txt -n 42
+```
+(order is flexible: `./script.sh -n 42 -f data.txt` is equivalent). Optstring would be something like `"hf:n:"`.
+[QUIZ] **Q27:** `getopts` = **parses command-line options and arguments**.
+ 
+**getopts vs positional**: positional (`$1`) = quick, fixed order; `getopts` = tools for others, flexible order, readable.
+ 
+### 9.11 Complete example script [+]
+```bash
+#!/bin/bash
+# backup.sh — usage: ./backup.sh [-v] -d dir
+VERBOSE=false
+while getopts ":d:v" opt; do
+  case $opt in
+    d) DIR="$OPTARG" ;;
+    v) VERBOSE=true ;;
+    *) echo "Usage: $0 [-v] -d dir" >&2; exit 1 ;;
+  esac
+done
+ 
+if [ -z "$DIR" ]; then echo "Need -d" >&2; exit 1; fi
+if [ ! -d "$DIR" ]; then echo "$DIR is not a directory" >&2; exit 2; fi
+ 
+$VERBOSE && echo "Backing up $DIR"
+tar -czf "backup_$(date +%F).tar.gz" "$DIR"
+echo "Done."
+```
+ 
+### 9.12 Debugging [+][NOTES]
+ShellCheck (`shellcheck script.sh`), `bash -x script.sh` (trace), `set -e` (exit on error), `set -u` (error on unset var).
+
+---
+ 
+## 10. Regular expressions
+ 
+A **regex** is a pattern for matching text — used for find, find-and-replace, and validation (`grep`, `sed`, `awk`, programming languages).
+ 
+### 10.1 Basics: characters & anchors [NOTES]
+ 
+| Symbol | Meaning | Example |
+|--------|---------|---------|
+| `.` | **Any single character** (except newline) | `b.t` → `bat`, `bet`, `bit` |
+| `^` | **Start** of line | `^Hello` matches "Hello world" |
+| `$` | **End** of line | `bye$` matches "See ya, bye" |
+| `\` | **Escape** a special character | `\.com` matches ".com" |
+| `\|` (pipe) | **OR** | `cat\|dog` (ERE: `cat|dog`) |
+ 
+### 10.2 Quantifiers [NOTES]
+ 
+| Symbol | Meaning |
+|--------|---------|
+| `*` | **0 or more** (greedy) |
+| `+` | **1 or more** |
+| `?` | **0 or 1** (optional) |
+| `{n}` | **Exactly n** |
+| `{n,m}` | **Between n and m** |
+| `{n,}` [+] | n or more |
+ 
+### 10.3 Character classes & shorthand [NOTES]
+ 
+| Shorthand | Meaning | Equivalent |
+|-----------|---------|-----------|
+| `\d` | Digit | `[0-9]` |
+| `\D` | Non-digit | `[^0-9]` |
+| `\w` | Word char | `[a-zA-Z0-9_]` |
+| `\W` | Non-word char | symbols, spaces… |
+| `\s` | Whitespace | space, tab, newline |
+| `[abc]` | **Set**: any one of a, b, c | |
+| `[^abc]` | **Negated set**: anything except a, b, c | |
+| `[a-z]`, `[0-9]` [+] | Ranges | |
+ 
+POSIX classes [+] (work in `grep`): `[[:digit:]]`, `[[:alpha:]]`, `[[:alnum:]]`, `[[:upper:]]`, `[[:lower:]]`, `[[:space:]]`, `[[:punct:]]`.
+Groups [+]: `(abc)+`, backreference `\1`. Word boundary [+]: `\b`.
+ 
+### 10.4 [!] Which flavor? (`grep` vs `grep -E` vs `grep -P`) [+]
+- **`grep` (BRE)**: `+ ? | { } ( )` are literal unless escaped (`\+`, `\|`…) in GNU grep.
+- **`grep -E` (ERE, = egrep)**: `+ ? | { } ( )` work unescaped. **Use this for the exam.** [QUIZ] Q30: `grep -E "(cat|dog)" file.txt`.
+- **`grep -P` (PCRE)**: supports `\d`, `\w`, lookaheads.
+- `\d` is **not** supported by plain `grep`/`grep -E` — use `[0-9]` or `[[:digit:]]`. (`\s`/`\w` work as GNU extensions.)
+- `grep "cat|dog"` (BRE) looks for the literal text `cat|dog` X. `grep -v` *inverts* X. `> file.txt` *redirects output* X.
+- For **exact words**: `grep -wE "cat|dog"` or `\b(cat|dog)\b`.
+### 10.5 Globbing ≠ regex [+]
+**Globbing** = shell filename expansion/wildcards; **regex** = pattern language inside tools.
+ 
+| Meaning | Glob | Regex |
+|---------|------|-------|
+| any string | `*` | `.*` |
+| one char | `?` | `.` |
+| set | `[abc]` | `[abc]` |
+| `*` in regex means "repeat previous" | — | `a*` = zero or more a's |
+ 
+### 10.6 Worked quiz examples [QUIZ]
+ 
+**Q31** — pattern `^[Tt]est\s\$[0-9]{2,3}$`
+- `^` start · `[Tt]est` "Test"/"test" · `\s` one whitespace · `\$` literal dollar sign · `[0-9]{2,3}` 2–3 digits · `$` end
+- Y `Test $25` · X `test $5` (1 digit) · X `Testing $100` ("Testing" ≠ "Test"+space) · X `test$25` (no whitespace).
+**Q32** — match files ending in `.txt` only → **`\.txt$`** (`.txt` has a wildcard dot & no anchor; `\.txt` isn't anchored; `txt$` lacks the dot).
+ 
+### 10.7 Common patterns [+]
+```
+^[0-9]+$                         whole line is digits
+^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$     simple email
+^([0-9]{1,3}\.){3}[0-9]{1,3}$    IPv4-looking string
+^\s*$                            blank line
+^#                               comment line
+```
+Practice: regexone.com, regex101.com, Regex Crossword, Regex Golf, Regexle. Lab 05 used `tryme.txt` practice file (note: `wget` of a GitHub *blob* URL downloads an HTML page; use the **raw** URL to get the real file).
+ 
+---
+ 
+## 11. grep, sed, awk
+ 
+**When to use which** [NOTES]
+- **`grep`** → **find / filter** lines
+- **`sed`** → **change / delete** text (stream editor)
+- **`awk`** → **column / data manipulation** (anything table-like: CSV, logs)
+### 11.1 grep — "Global Regular Expression Print" [NOTES]
+ 
+```bash
+grep "error" system.log          # lines containing error   ([QUIZ] Q43)
+grep -i "apple" fruit.txt        # case-insensitive
+grep -n "TODO" script.sh         # show line numbers
+grep -v "success" results.txt    # invert: lines NOT matching
+ls -l | grep ".pdf"              # filter another command's output
+grep "^Start" file               # lines beginning with Start
+grep "end$" file                 # lines ending with end
+```
+More flags [+]
+ 
+| Flag | Meaning |
+|------|---------|
+| `-i` | ignore case |
+| `-v` | invert match |
+| `-n` | line numbers |
+| `-c` | count matching lines |
+| `-r` / `-R` | recursive through directories |
+| `-l` / `-L` | list files that do / don't match |
+| `-w` | whole **word** match |
+| `-x` | whole **line** match |
+| `-o` | print only the matching part |
+| `-E` | extended regex |
+| `-F` | fixed string (no regex) |
+| `-A n` / `-B n` / `-C n` | n lines After / Before / Context |
+| `-e pat` | multiple patterns |
+| `-q` | quiet (exit status only) |
+ 
+### 11.2 sed — stream editor [NOTES]
+ 
+Syntax: `sed 's/old_text/new_text/' filename`
+ 
+```bash
+sed 's/brown/red/' colors.txt         # first occurrence PER LINE
+sed 's/brown/red/g' colors.txt        # g = global: every occurrence on each line
+sed '/temporary/d' list.txt           # delete lines containing a pattern
+sed -i 's/localhost/127.0.0.1/g' config.conf       # edit file IN PLACE (permanent!)
+sed -i.bak 's/localhost/127.0.0.1/g' config.conf   # in place + backup config.conf.bak
+```
+[QUIZ] **Q28:** replace all `oldserver` → `newserver` in `hosts.txt`: **`sed 's/oldserver/newserver/g' hosts.txt`** (without `g` only the first per line changes; `sed 'g/…'` and `sed 'oldserver/…'` are invalid). Note this prints to screen; the file changes only with `-i`.
+[QUIZ] **Q45:** `sed 's/cat/dog/g' animals.txt` → replaces all "cat" with "dog" (output; original unchanged).
+ 
+More [+]
+```bash
+sed -n '5,10p' file            # print only lines 5–10  (-n = suppress auto-print, p = print)
+sed '3d' file                  # delete line 3
+sed '2,4d' file                # delete lines 2–4
+sed '$d' file                  # delete last line
+sed 's/[0-9]\+/N/g' file       # regex in pattern
+sed -E 's/(\w+) (\w+)/\2 \1/' file   # -E ERE, backrefs \1 \2 swap words
+sed 's|/usr/bin|/opt/bin|g' f  # any delimiter (| avoids escaping /)
+sed -e 's/a/b/' -e 's/c/d/' f  # multiple expressions
+sed 's/old/&-new/' f           # & = the matched text
+```
+ 
+**Combine grep then sed** [NOTES]
+```bash
+grep "Port" config.sys                 # look first
+sed -i 's/8080/9000/g' config.sys      # then change
+```
+ 
+### 11.3 awk — pattern scanning & processing [NOTES]
+ 
+By default awk splits each line into **fields on whitespace**. `$1`, `$2`, … = fields; **`$0` = whole line**.
+ 
+```bash
+echo "John Doe 25" | awk '{print $1, $3}'     # John 25
+awk -F ":" '{print $1}' /etc/passwd           # -F = field separator → usernames
+```
+Structure: `awk 'pattern { action }' file` — if no pattern, action runs on every line; if no action, matching lines are printed.
+ 
+**Filtering & math** [NOTES]
+```bash
+awk '$3 > 100' data.txt                    # 3rd column numerically > 100
+awk '/Error/ {print $5}' system.log        # lines containing Error → print 5th word
+awk '/regex_pattern/' filename             # lines matching pattern
+awk '$2 ~ /admin/' filename                # 2nd column MATCHES admin
+awk '$3 !~ /[0-9]/' filename               # 3rd column does NOT match a digit
+```
+`~` = matches regex · `!~` = does not match · `==` equals · `=` is **assignment** (not comparison!).
+ 
+**Built-ins** [NOTES]
+- **`NR`** — Number of Records (current line number)
+- **`NF`** — Number of Fields in current line (`$NF` = last field [+])
+```bash
+awk '{print NR, $1}' list.txt     # line number + first column
+awk 'NF == 3' list.txt            # only lines with exactly 3 columns
+```
+More [+]
+```bash
+awk 'BEGIN{print "start"} {print $1} END{print "done"}' f
+awk '{sum+=$3} END{print sum}' f           # total of column 3
+awk '{print $1 "-" $2}' f ; awk 'BEGIN{OFS=","} {print $1,$2}' f
+awk -F, '{printf "%-10s %5d\n", $1, $2}' f
+```
+ 
+[QUIZ] **Q29** — data:
+```
+Alice Johnson red pizza
+Bob Wilson blue burger
+Carol Davis green salad
+```
+"Print favorite food of people whose **first name** contains 'o'" → **`awk '$1 ~ /o/ {print $4}' data`**
+- `$1 ~ /o/` → tests only the first field (Bob, Carol Y — Alice X) → prints `burger`, `salad`.
+- X `$1 = /o/` is an **assignment**, not a match.
+- X `/o/ {print $4}` tests the **whole line** — "Johnson" and "Wilson" also contain `o` → wrong people.
+- X `$0 ~ /o/ {print $1}` prints the wrong column.
+### 11.4 Combined pipeline examples [+]
+```bash
+ps aux | grep sshd | awk '{print $2}'          # PIDs of sshd
+grep -c "ERROR" app.log                        # count errors
+awk '{print $1}' access.log | sort | uniq -c | sort -nr | head   # top IPs
+```
+ 
+---
+ 
+## 12. Git / version control
+ 
+### 12.1 Concepts [NOTES]
+- **Version control**: tracks changes to files over time so you can see history, revert, and collaborate.
+- **Git** = a **distributed** version control system (every clone has the full history). Created for source code but works for any files.
+- **GitHub** = hosting platform built on Git (access control, issues, PRs, CI, wikis). Owned by Microsoft since 2018. *Git ≠ GitHub.*
+### 12.2 The four areas / workflow [NOTES]
+ 
+```
+ Working Directory ──add──> Staging Area ──commit──> Local Repository ──push──> Remote (GitHub)
+        ^                                                  ^                          │
+        └──────────────── checkout/restore ────────────────┴────────── pull <─────────┘
+```
+ 
+| Area | Meaning |
+|------|---------|
+| **Working Directory** | Files as you edit them |
+| **Staging Area** (index) | Files marked to go into the next commit |
+| **Local Repository** | Commits stored on your machine (`.git/`) |
+| **Remote Repository** | Copy on GitHub |
+ 
+### 12.3 Steps to use a GitHub repo with SSH authentication [NOTES]
+1. **Create an SSH keypair** (`ssh-keygen -t ed25519 -C "email"`), **add the public key** to your GitHub profile (Settings → SSH and GPG keys). Copy it with `cat ~/.ssh/id_ed25519.pub`.
+2. **Clone using SSH** — choose **SSH** in the Code dropdown (URL like `git@github.com:user/repo.git`); VS Code: "Clone Repository".
+```bash
+   git clone git@github.com:WSU-kduncan/ceg2350s25-YOURGITHUBUSERNAME.git
+```
+3. Create/edit files in the **Working Directory**.
+4. **`git add`** files → Staging Area.
+5. **`git commit`** → Local Repository. Needs a message and authorship:
+```bash
+   git config --global user.name  "Your Name"
+   git config --global user.email "your_email@example.com"
+```
+6. **`git push`** → Remote (GitHub).
+7. **`git pull`** if GitHub has changes you don't have locally.
+Three ways to work in the course: (1) editing in the GitHub browser, (2) staging/committing/syncing in VS Code, (3) `git add/commit/push` on the command line.
+ 
+### 12.4 Basic command table [NOTES]
+ 
+| Command | Description |
+|---------|-------------|
+| `git clone repo_URI` | **Download** a remote repository (full history) to your machine (creates folder, sets `origin`) |
+| `git status` | Show state: branch, **staged**, **modified-not-staged**, **untracked** files |
+| `git add filename` | **Stage** changes in that file (`git add .` stages everything) |
+| `git commit` | **Record** staged changes as a commit (opens editor for message). `git commit -m "msg"` supplies the message inline. |
+| `git push` | **Upload** local commits to the remote repository |
+| `git pull` | **Download and merge** (fetch + merge) remote changes into your current branch |
+| `git init` | Create a new empty repo in the current folder |
+| `git config` | Set options (`user.name`, `user.email`) |
+| `git remote -v` | List remotes (`origin` = default name) |
+| `git log` [QUIZ] | Commit history (`--oneline`, `--graph`) |
+| `git diff` [+] | Unstaged changes |
+| `git restore file` [QUIZ] | **Discard** working-directory changes (undo edits) |
+| `git restore --staged file` [+] | Unstage |
+| `git revert <commit>` [+] | New commit that undoes an old commit (safe for shared history) |
+| `git reset` [+] | Move HEAD / unstage; `--hard` **destroys** work [!] |
+| `git fetch` [+] | Download remote changes but **don't merge** |
+| `git branch`, `git checkout` / `git switch`, `git merge` (Final) | Create/list branches · switch branches · combine a branch into current |
+| `.gitignore` (Final) | File listing patterns Git should **not** track (e.g., `*.log`, `node_modules/`, secrets) |
+ 
+### 12.5 Quiz-derived facts [QUIZ]
+- `git commit -m "message"` → **commits staged changes with a descriptive message** (does not stage, push, or branch).
+- `git status` → check repo state (`git check`, `git info`, `git logs` aren't commands).
+- `git pull` → **downloads and merges** from remote (not push, not clone, not commit).
+- `git add` → stage (there's no `git stage`; `git push`/`merge` don't stage).
+- `git clone` → **downloads a remote repository**.
+- `git log` → commit history (not `git history`/`commits`).
+- `git restore` → undo working-directory changes.
+- **Q38:** push rejected — "Updates were rejected because the remote contains work that you do not have locally" → first **`git pull`** (merge remote work), then push again. [!] Not `--force` (overwrites others' work), not `reset --hard` (destroys yours).
+- **Q39:** modified `main.java`, status shows *Changes not staged for commit* →
+```bash
+  git add main.java
+  git commit -m "update"
+  git push
+```
+  (`git commit main.java` alone has quirks; `git add .` + push skips the commit; `git commit -a` works only for already-tracked files and still needs a message — the course answer is the explicit add → commit → push.)
+ 
+### 12.6 Branching [+] (Final)
+```bash
+git branch                    # list
+git branch feature            # create
+git checkout feature          # switch (or: git switch feature)
+git checkout -b feature       # create + switch
+git merge feature             # run on main: merge feature into main
+git branch -d feature         # delete merged branch
+```
+Merge conflicts: Git marks `<<<<<<<`, `=======`, `>>>>>>>`; edit the file, `git add`, `git commit`.
+ 
+---
+ 
+## 13. Computer hardware & VMs
+ 
+### 13.1 CPU (processor) [NOTES]
+ 
+| Term | Meaning |
+|------|---------|
+| **Cores / threads** | Independent processing units; threads let each core juggle two tasks (SMT/Hyper-Threading). Games want ~6–8 fast cores; editing/rendering scale with more. |
+| **Clock speed (GHz)** | Cycles per second. *Boost clock* = short-burst peak. Only comparable within the same brand/generation. |
+| **IPC** | Instructions per clock — work per cycle. Why a newer, lower-clocked chip can beat an older, faster one. |
+| **Cache (L1/L2/L3, 3D V-Cache)** | Small, very fast memory on the chip. Large L3 helps many games. |
+| **Socket** | Physical connector (AM5 for AMD, LGA1851 for Intel). CPU and motherboard must match. |
+| **TDP / PPT** | Rated power/heat in watts → guides cooler & PSU choice. |
+| **iGPU** | Integrated graphics inside the CPU; lets you drive a display without a graphics card (great for troubleshooting). |
+| **Suffixes** | Intel **K** = unlocked, **F** = no iGPU. AMD **X** = higher clocks, **X3D** = extra cache. |
+ 
+### 13.2 Motherboard [NOTES]
+ 
+| Term | Meaning |
+|------|---------|
+| **Chipset** | Sets feature tier (B-series vs Z/X-series): overclocking, lanes, USB, M.2 slots. Historically **north bridge / south bridge**. |
+| **Form factor** | ATX, Micro-ATX, Mini-ITX — must fit the case; smaller = fewer slots. |
+| **VRM** | Voltage regulator module — power delivery to CPU; weak VRMs can throttle. |
+| **PCIe lanes / generation** | Data highways to GPU/SSDs; each gen doubles bandwidth. |
+| **M.2 slots** | Slots for NVMe SSDs. |
+| **BIOS/UEFI** | Firmware + settings screen; enable XMP/EXPO there; may need an update for newer CPUs. |
+| **I/O** | Rear/front ports (Wi-Fi, 2.5G Ethernet, USB, front-panel headers). |
+ 
+**BIOS vs UEFI** [NOTES]
+ 
+| Feature | BIOS | UEFI |
+|---------|------|------|
+| Architecture | 16-bit | 32-bit or 64-bit |
+| Partition table | **MBR** | **GPT** |
+| Max drive size | 2.2 TB | 9.4 ZB |
+| Boot speed | Slower (sequential init) | Faster (parallel init) |
+| Interface | Text-based (keyboard only) | GUI (mouse/touch) |
+| Network support | None pre-boot | Built-in (remote updates/troubleshooting) |
+| Security | Minimal | **Secure Boot** (prevents rootkits) |
+| Partition limitation | 4 primary partitions | Up to 128 partitions |
+ 
+**Secure Boot** — UEFI feature that only lets trusted, digitally signed software load at startup. **TPM** (Trusted Platform Module) — tamper-resistant hardware chip storing cryptographic keys/passwords/certificates; required for Windows 11 BitLocker/Hello.
+ 
+### 13.3 RAM [NOTES]
+| Term | Meaning |
+|------|---------|
+| Capacity | 16 GB gaming minimum, 32 GB comfortable. **Volatile** — loses contents without power. |
+| **DDR4 vs DDR5** | Different generations, **not interchangeable**; the motherboard decides. |
+| **Speed (MT/s)** | Transfer rate (e.g., 6000 MT/s). |
+| **CAS latency (CL)** | Delay before data returns; lower is better (judge with speed). |
+| **XMP / EXPO** | Profiles that run RAM at rated speed; **off by default** — enable in BIOS. |
+| **Dual channel** | Two sticks read in parallel: 2×16 GB beats 1×32 GB. |
+ 
+### 13.4 Storage (HDD / SSD / NVMe) [NOTES]
+ 
+| Type | Notes |
+|------|-------|
+| **HDD** | Spinning platters, mechanical, SATA; cheap bulk storage/backups; slowest. |
+| **SATA SSD** | Flash, SATA interface; much faster than HDD, limited by SATA bandwidth. |
+| **NVMe SSD** | Flash over **PCIe**, usually **M.2**; fastest — best for OS/games. |
+| PCIe Gen 3/4/5 | Sets maximum NVMe speed. |
+| DRAM cache | Onboard memory helping SSD sustain speed. |
+| **TBW** | Terabytes Written — endurance rating. |
+ 
+**Block devices** (Final): SSD, HDD, NVMe, CD, USB — data read/written in blocks.
+ 
+### 13.5 GPU [NOTES]
+ 
+| Term | Meaning |
+|------|---------|
+| **Discrete / dedicated GPU** | Separate card/chip with its **own VRAM** and power connector — much faster for graphics/ML. |
+| **Integrated GPU (iGPU)** | Built into the CPU; **shares system RAM**; low power/cost; fine for desktop work. |
+| **VRAM** | Memory on the card for textures/frames. |
+| Resolution target | 1080p / 1440p / 4K — biggest factor in GPU needed. |
+| Ray tracing, upscaling (DLSS/FSR/XeSS) | Lighting simulation; render-low-then-reconstruct for more FPS. |
+| NVIDIA **CUDA cores** vs AMD **Stream Processors** | The compute units used for graphics and ML/AI. |
+| Power connectors | 8-pin PCIe or 12V-2x6 (16-pin) — PSU must supply. |
+| G-Sync / FreeSync | Adaptive sync: match monitor refresh to GPU frame output (no tearing). |
+| HDR | High Dynamic Range — wider luminosity range/contrast. |
+ 
+### 13.6 PSU, cooling, case, big picture [NOTES]
+- **PSU:** wattage with headroom; **80 Plus** efficiency tiers (Bronze, Gold, Platinum, Titanium); **modular** cables; **ATX 3.x** handles GPU power spikes. Don't cheap out.
+- **Cooling:** air cooler vs **AIO** liquid (240/280/360 mm radiator); thermal paste; airflow (intake vs exhaust); **thermal throttling** = parts slow down when hot.
+- **Case:** full/mid tower or SFF; check GPU length, cooler height, radiator support; front I/O headers.
+- **Compatibility chain:** **CPU socket → motherboard → RAM type (DDR4/5) & form factor → case → PSU** (wattage + GPU connector).
+- **Bottleneck:** one part limiting the others. **FPS vs refresh rate (Hz)**. **POST** = Power-On Self-Test, first boot check (debug LEDs point to failing part).
+### 13.7 Virtual machines & hypervisors [NOTES][+]
+ 
+- A **virtual machine (VM)** is a software computer (the **guest**) running on a real computer (the **host**). It uses real hardware through the hypervisor — it does **not** "emulate" a different CPU (an *emulator* translates a different architecture, e.g., a game console).
+- A **hypervisor** (VMM) creates and manages VMs, divides host CPU/RAM/disk among them.
+  - **Type 1 (bare-metal):** runs directly on hardware — KVM, Xen, VMware ESXi, Hyper-V. [+]
+  - **Type 2 (hosted):** runs as an app on a host OS — **VirtualBox**, VMware Workstation/Fusion, **UTM** (front-end for QEMU), Parallels. [+]
+- **Containers** share the host kernel (lighter than VMs) [+].
+- **Host considerations when creating VMs** [NOTES][+]:
+  - **RAM:** give the guest at least the OS's minimum (Ubuntu example 4 GB) but leave enough for the host.
+  - **CPU cores / vCPUs:** e.g., 4 (guide used 6 on a strong PC; 4 is enough). Don't allocate all host cores.
+  - **Disk:** follow the OS's official minimum (Ubuntu desktop ≈ **35 GB**; allocate ~10 GB more). Virtual disk is a file on the host: **thick/fixed** (all space reserved) vs **thin/dynamic** (grows as used).
+  - **CPU architecture:** Apple M-series Macs are **ARM** → use **UTM** (recommended) and **ARM64** ISOs; Intel/AMD → VirtualBox with x86_64 ISOs.
+  - **Hardware virtualization** (VT-x / AMD-V) must be enabled in BIOS/UEFI [+].
+  - **Network:** NAT by default (guest gets internet through the host) [+].
+  - **Always check the guest OS minimum requirements** (the guide HIGHLY recommends this).
+### 13.8 Installing a guest VM — VirtualBox (Lab 07) [NOTES]
+**Requirements:** VirtualBox (or other virtualization software) + an OS **`.iso`** image.
+1. Click **New**. Give it a **Name**.
+2. **ISO image:** click the arrow → **Other** → browse to your `.iso`.
+3. **Check "Skip Unattended Installation"** (so you install the OS manually).
+4. **Hardware:** set RAM and vCPUs per the OS's minimum (Ubuntu example: 4 GB RAM, 6 vCPUs; 4 is fine).
+5. **Virtual Hard Disk:** size per OS minimum (Ubuntu min 35 GB → give ~10 GB more).
+6. Review the **Summary**, click **Finish**.
+7. Select the VM (highlighted blue) → **Start**.
+8. Ubuntu shows the **GRUB** bootloader menu → choose **Install**. Follow the installer.
+9. When asked where to install, install to the (virtual) **disk** — it's a virtual disk file, so it does **not** touch the host OS.
+### 13.9 Installing a guest VM — UTM (Apple Silicon) [NOTES]
+1. Download UTM from mac.getutm.app; drag **UTM.dmg** → Applications.
+2. Download the **.iso**: Windows ARM64 Insider (needs school login), **Kali** (Apple Silicon/ARM64 *Recommended* installer), or **Ubuntu Server ARM**.
+3. **Create a New Virtual Machine → Virtualize** → pick **Windows**, **Linux** (Kali) or **Other** (Ubuntu) → **Browse** to the ISO → Continue.
+4. **Memory 4096 MB**, increase **CPU cores to 4**.
+5. **Storage**: minimum **30 GB**.
+6. Optionally choose a **shared directory**.
+7. Summary → name the VM → **Save**.
+8. Press the large **play button**; at boot press **Enter** to install; complete the OS install.
+9. **Shut down properly** from inside the guest OS ("Shut Down") — [!] **do not just click the red X**, it can corrupt the VM.
+### 13.10 Virtual disks [NOTES]
+- The hypervisor **intercepts** disk commands; the guest sees a generic VirtIO/SCSI disk. Writes to "sector 500" map to an **offset inside a disk image file** (or a network block).
+- **Thick (fixed) provisioning:** all space allocated up front (faster, wasteful). **Thin (dynamic):** starts tiny, grows as needed (risk: **over-provisioning** — host can run out).
+- **Formats:** **RAW** (bit-for-bit image, no snapshots), **QCOW2** (QEMU copy-on-write — supports **snapshots**; original becomes read-only and new writes go to a delta file), VMDK (VMware), VDI (VirtualBox).
+- **AWS EBS** = network block storage: the "disk" lives on a storage cluster, attached over a fast network, replicated within an Availability Zone, resizable live.
+- **Benefits:** portability, snapshots ("save before risky upgrade"), live resizing, cloning/templating.
+| Feature | Local VM disk (QCOW2/VMDK) | Cloud block (EBS) |
+|---------|---------------------------|-------------------|
+| Location | File on host disk | Networked storage cluster |
+| Latency | Extremely low | Low (network speed) |
+| Scalability | Limited by host disk | Nearly infinite |
+| Redundancy | Depends on host RAID | Built-in replication |
+ 
+---
+ 
+## 14. Boot process
+ 
+**Order to memorize:** **Power on → BIOS/UEFI firmware → POST → bootloader (GRUB) → kernel (+initramfs) → init/systemd → OS/user space (services, login)**
+ 
+| Stage | What happens |
+|-------|--------------|
+| **1. BIOS / UEFI** | Firmware on the motherboard starts first. Initializes hardware, then finds a bootable device. **BIOS** reads the **MBR** (first sector) of the boot disk; **UEFI** reads an `.efi` bootloader from the **EFI System Partition (ESP, FAT32)** on a **GPT** disk. UEFI offers Secure Boot. |
+| **2. POST** | **Power-On Self-Test**: checks CPU, RAM, GPU, keyboard etc. Failures → beep codes / debug LEDs / error screens. Runs before any OS code. |
+| **3. Bootloader** | **GRUB** (Linux). Shows a menu, loads the **kernel** (`vmlinuz`) and **initramfs** (`initrd.img`) into RAM, passes kernel parameters (e.g., `root=UUID=…`). Config: `/etc/default/grub` → `update-grub` → `/boot/grub/grub.cfg` (don't edit this file by hand). |
+| **4. Kernel** | Decompresses, initializes memory/CPU/drivers, uses the **initramfs** to load storage drivers, finds and **mounts the real root `/`**, then `switch_root` to it. Starts PID 1. |
+| **5. OS / init** | Kernel runs `/sbin/init` (→ **systemd**, PID 1). systemd reads `/etc/fstab`, mounts other filesystems, starts services (daemons), reaches a target (`multi-user.target` / `graphical.target`) and presents login. |
+ 
+### 14.1 How the root filesystem gets mounted [NOTES]
+1. **Bootloader (GRUB)** loads kernel + **initramfs** (a compressed archive that becomes a tiny temporary **RAM filesystem** containing kernel modules/drivers for NVMe/SATA/RAID, scripts, and tools).
+2. Inside initramfs a script (`init`) uses bootloader parameters (`root=UUID=550e8400-…` or `root=/dev/nvme0n1p2`) to find the real partition.
+3. Kernel **mounts** it: **reads the superblock** (identifies fs type & geometry), **checks the clean flag** (may trigger `fsck`), locates **inode #2** (the root directory `/`).
+4. **`switch_root`** (or `pivot_root`): moves the real disk to `/` and frees the initramfs from RAM.
+5. Kernel starts **`/sbin/init`** (symlink to **systemd**), which then reads `/etc/fstab`.
+| Component | Responsibility |
+|-----------|----------------|
+| Bootloader | Loads kernel and initramfs into RAM |
+| Initramfs | Provides drivers to "talk" to the disk |
+| Kernel | Reads superblock and mounts the physical partition |
+| `switch_root` | Swaps temporary RAM disk for the real disk |
+| systemd | Starts OS services from the real disk |
+ 
+**Why it matters:** the kernel can't read the disk without drivers, and the drivers are *on* the disk → the initramfs bridges the gap ("bootstrap").
+ 
+### 14.2 Boot partition & ESP [NOTES]
+- `/boot` holds: **`vmlinuz`** (compressed kernel), **`initrd.img`** (initramfs, usually the largest), **`grub/`** config, `System.map`, `config-*`.
+- Often a separate small partition (**512 MB–1 GB**, ext4 or FAT32) because: bootloader limitations (can't read LUKS/LVM/Btrfs/ZFS), encryption (kernel must be readable to start decryption), stability (not affected if `/` fills).
+- UEFI systems also have the **EFI System Partition** (small **FAT32**; holds `.efi` loaders). Some distros combine them at `/boot` or `/boot/efi`.
+- **Danger:** `/boot` at 100% → kernel updates fail. Check `df -h /boot`; clean with `sudo apt autoremove --purge`, then `sudo update-grub`. **Never `rm` kernel files by hand.** Identify the running kernel with `uname -r` — never remove it.
+- View: `lsinitramfs /boot/initrd.img-$(uname -r) | less`, `unmkinitramfs`, `cat /etc/default/grub`, `less /boot/grub/grub.cfg` (search `menuentry`).
+### 14.3 Failure modes [NOTES]
+| If this breaks… | You get… |
+|-----------------|----------|
+| Root (`/`) can't be mounted | **Kernel panic** (`VFS: Unable to mount root fs`) |
+| Bad `/etc/fstab` entry (non-`nofail`) | **Emergency mode** / maintenance shell |
+| POST failure | Beep codes / no display |
+| Bootloader missing/corrupt | "No bootable device" / GRUB rescue prompt [+] |
+ 
+Core boot-related commands [NOTES]: `apt` (`pacman`, `yum`, `dnf`) package managers, `shutdown`, `reboot`, `lshw`, `uname`.
+ 
+---
+ 
+## 15. Disks, partitions, filesystems, mounting
+ 
+### 15.1 Devices [NOTES] (Final)
+ 
+| Type | Examples | Behavior |
+|------|----------|----------|
+| **Block devices** | SSD, HDD, NVMe, CD, USB (`/dev/sda`, `/dev/nvme0n1`, `/dev/xvda`) | Read/written in **blocks**; random access; can hold filesystems |
+| **Character devices** | `/dev/null`, `/dev/zero`, `/dev/random` | Stream of characters/bytes |
+ 
+- `/dev/null` — discards everything written; reads as empty ("black hole").
+- `/dev/zero` — endless stream of zero bytes (used with `dd` to create blank files).
+- `/dev/random` — random bytes.
+- In `ls -l /dev`, first char `b` = block, `c` = character.
+**Naming** [+]: `/dev/sda`, `sdb` (SATA/SCSI/USB), partitions `sda1`, `sda2`; NVMe `/dev/nvme0n1` with partitions `nvme0n1p1`; AWS (Xen) `/dev/xvda`, `xvdb` with `xvdb1`; KVM `/dev/vda`; CD `/dev/sr0`; loop devices `/dev/loop0`. Letters increment per disk; numbers per partition.
+ 
+### 15.2 Partition tables: MBR vs GPT [NOTES]
+ 
+A **partition table** is the "map of the world" for a disk: it tells the firmware where each partition starts/ends. Without it the disk is a pile of raw bytes.
+ 
+| Feature | **MBR** (Legacy, 1983) | **GPT** (Modern) |
+|---------|------------------------|------------------|
+| Stored | Sector 0 (single place) | Start **and** backup copy at the **end** of the disk |
+| Max disk size | **2 TB** (32-bit addressing) | **9.4 ZB** (64-bit) |
+| Max partitions | **4 primary** (or 3 primary + 1 *extended* containing *logical* drives) | **128** by default (Linux) |
+| Redundancy | None — corrupt sector 0 and the disk "disappears" | Backup header; **CRC** checks detect corruption |
+| Firmware | **BIOS** | **UEFI** |
+| Identifier | 32-bit disk ID | 128-bit **GUID** |
+ 
+**Each partition-table entry holds:** **start sector**, **end sector**, **type code/UUID** (`83` = Linux, `07` = NTFS on MBR; GPT uses GUIDs; gdisk `8300` = Linux filesystem, `EF00` = EFI system), and a **bootable flag** (mostly MBR).
+ 
+**Viewing the table type:**
+- `sudo fdisk -l` → look at **"Disklabel type": `dos` = MBR, `gpt` = GPT**
+- `sudo parted -l` → "Partition Table:" line
+- `lsblk` (tree of disks/partitions), `lsblk -f` (adds FSTYPE/UUID/mountpoint), `lsblk -m`
+### 15.3 `fdisk` vs `gdisk` vs `parted` [NOTES]
+ 
+| Feature | `fdisk` | `gdisk` | `parted` |
+|---------|---------|---------|----------|
+| Primary table | MBR (now GPT too) | **GPT only** | Both + others |
+| Commit style | **Buffered** (nothing written until `w`) | **Buffered** (until `w`) | **LIVE — immediate** on each command |
+| Ease of use | High (menu) | High (menu) | Moderate (CLI) |
+| Scripting | Difficult | Difficult | **Excellent** |
+| Resize | No (delete/recreate) | No | **Yes** |
+| MBR→GPT conversion | No | **Yes** (and repair via expert menu `x`) | No |
+ 
+- Beginner → **fdisk** (safety net). Modern UEFI/GPT → **gdisk** or fdisk. Scripting/automation/resizing → **parted** (GUI **gparted** is safer for shrinking).
+- [!] `parted` has **no undo and no "write" step**.
+**`gdisk` main-menu keys (Lab 08)** [NOTES]
+| Key | Action |
+|-----|--------|
+| `p` | **Print** the partition table |
+| `o` | Create a new **empty GPT** ([!] wipes the existing table) |
+| `n` | Add a **new partition** (number, first sector, last sector, type code) |
+| `i` | Show **detailed information** about a partition |
+| `w` | **Write** table to disk and exit |
+| `d` / `l` / `q` / `x` [+] | Delete / list type codes / quit **without** saving / expert menu |
+ 
+`fdisk` keys [+]: `p` print · `n` new · `d` delete · `g` new GPT · `o` new DOS(MBR) · `t` change type · `w` write · `q` quit.
+ 
+### 15.4 Filesystems [NOTES][+]
+ 
+A **filesystem** organizes how data is stored/retrieved on a partition (names, metadata, free space). A partition is *formatted* with a filesystem by **`mkfs`**.
+ 
+| OS | Default filesystem | Also supports |
+|----|-------------------|---------------|
+| **Windows** | **NTFS** | FAT32, exFAT (removable), ReFS (server) |
+| **Linux** | **ext4** (Ubuntu/Debian default) | XFS (RHEL/CentOS default), Btrfs, ext2/3, FAT, exFAT, NTFS (driver) |
+| **macOS** | **APFS** (modern) | HFS+ (older), FAT32, exFAT, NTFS read-only |
+ 
+| Filesystem | Notes / compatibility |
+|------------|-----------------------|
+| **NTFS** | Journaling, ACL permissions, big files. Windows read/write; Linux via ntfs-3g/ntfs3; macOS read-only by default. |
+| **FAT32** | No permissions/journaling; **max file 4 GB**; works everywhere (USB sticks, EFI partition). |
+| **exFAT** | Large files, cross-platform (Win/Mac/Linux) — good for USB drives. |
+| **ext4** | Linux standard; journaling, POSIX permissions/owners, extents; Windows/macOS can't read natively. |
+| **XFS** | High-performance, parallel I/O (allocation groups), RHEL default. Tools need the **mount point**: `xfs_info /mnt/data`. |
+| **Btrfs** | Copy-on-write, snapshots, checksums. |
+| **APFS** | Apple; snapshots, clones, encryption, SSD-optimized. |
+| **swap** | Not a filesystem users see; disk space used as overflow memory. |
+ 
+**Metadata & structure:** Unix-style filesystems store per-file **inode** metadata (owner, permissions, size, timestamps, block pointers) separate from the **name** (stored in directory entries). They have a **superblock** (fs-wide metadata), **inode table**, **data blocks**, and (ext4/NTFS) a **journal** that protects against corruption on crashes. FAT has no permissions; NTFS uses ACLs.
+ 
+**Superblock & magic numbers** [NOTES] — the superblock holds the *magic number* (identifies fs type), block size, total blocks, status. Many redundant copies exist; if the primary is corrupt, backups are used.
+ 
+| Filesystem | Magic number (hex) |
+|-----------|--------------------|
+| ext2/3/4 | `0xEF53` |
+| XFS | `0x58465342` ("XFSB") |
+| Btrfs | `0x91236835` |
+| NTFS | `0xEB52904E` |
+ 
+Viewing superblock: `sudo dumpe2fs -h /dev/sda1` (look for *magic number: 0xEF53*), `sudo tune2fs -l /dev/sda1`, backup superblock locations `sudo mke2fs -n /dev/sda1` (**`-n` = dry-run — NEVER run without `-n` on a disk with data**), hex view `sudo dd if=/dev/sda1 bs=1024 skip=1 count=1 | hexdump -C` (ext4 magic `53 ef` at offset 0x38, little-endian).
+ 
+### 15.5 Creating a filesystem — `mkfs` [NOTES]
+```bash
+sudo mkfs -t ext4 /dev/xvdb1      # or: sudo mkfs.ext4 /dev/xvdb1
+```
+[!] **Destroys** whatever was on that partition. Use the **partition** (`xvdb1`), not the whole disk. `blkid /dev/xvdb1` then shows `TYPE="ext4"` and a **UUID**.
+ 
+### 15.6 Mounting & "ejecting" [NOTES]
+**Mounting** attaches a filesystem on a device to a directory (the **mount point**) in the single tree rooted at `/`. Until mounted, you can't reach its files via the normal tree. **Unmounting** ("ejecting") safely flushes writes and detaches.
+ 
+```bash
+sudo mkdir /mnt/expanse
+sudo mount /dev/xvdb1 /mnt/expanse     # attach
+mount | grep xvdb1  or  findmnt  or  lsblk  or  df -h     # verify
+sudo umount /mnt/expanse               # detach (note: umount, not unmount)
+```
+- `umount` can take the **mount point or the device**. "target is busy" ⇒ something (even your `cd`) is inside it.
+- **Lab question — "When can I interact with files on the partition?"** → **only while it is mounted** (and you have permissions). After `umount` the files still exist on disk but aren't reachable through the tree.
+- Mounting over a non-empty directory hides its contents until unmounted [+].
+- Mounting `/` itself is done at boot (kernel/initramfs); everything else is mounted under it.
+### 15.7 `/etc/fstab` — automounting [NOTES]
+ 
+`fstab` (filesystem table) lists what to mount at boot. **Read after `/` is mounted** — by **systemd** (its `systemd-fstab-generator` turns each line into a mount unit; `local-fs.target` mounts local entries; `remote-fs.target` later mounts NFS/SMB).
+ 
+**Six fields (separated by spaces/tabs):**
+ 
+| # | Field | Purpose | Example |
+|---|-------|---------|---------|
+| 1 | **Device** | UUID (preferred) or device path | `UUID=1234-abcd-…` |
+| 2 | **Mount point** | Directory in the tree | `/mnt/backup` |
+| 3 | **Filesystem type** | `ext4`, `xfs`, `vfat`, `swap`… | `ext4` |
+| 4 | **Options** | Mount behavior | `defaults` |
+| 5 | **Dump** | Used by the `dump` backup tool (rare) | `0` |
+| 6 | **Pass** | `fsck` order at boot: `1` = root, `2` = other fs, `0` = don't check | `2` |
+ 
+**Options:** `defaults` = `rw, suid, dev, exec, auto, nouser, async`; **`nofail`** = keep booting if device missing; `ro` read-only; `noatime` skip last-access updates (SSD perf); `noauto` don't mount at boot; `user` allow normal users to mount.
+ 
+**Why UUID instead of `/dev/sdb1`?** Device names can **change** (plug in another drive); UUIDs are permanent. Get it via `lsblk -f` or `blkid`.
+ 
+**Safe procedure (Lab 08 Part 6)**
+```bash
+sudo cp /etc/fstab /etc/fstab.bak                 # 1. BACKUP first
+sudo mkdir -p /mnt/expanse
+sudo nano /etc/fstab                              # 2. append (don't replace) a line:
+# UUID=<uuid-from-blkid>  /mnt/expanse  ext4  defaults,nofail  0  2
+sudo umount /mnt/expanse                          # 3. make sure it's unmounted
+sudo mount -a                                     # 4. TEST — mounts everything in fstab; no output = success
+lsblk   /  df -h   /  findmnt /mnt/expanse        #    verify
+sudo cp /etc/fstab.bak /etc/fstab                 # 5. restore if you aren't confident
+```
+[!] **Never reboot immediately after editing fstab** — a typo can stop the system booting. Test with `mount -a`.
+Explain the **root entry** fields: device (UUID/LABEL=cloudimg-rootfs), mount point `/`, type `ext4`, options (e.g., `defaults,discard`), dump `0`, pass `1`.
+ 
+| Feature | Root (`/`) mounting | fstab mounting |
+|---------|--------------------|----------------|
+| Triggered by | Kernel / initramfs | systemd |
+| Info source | Bootloader command line | `/etc/fstab` |
+| Target | Only root partition | `/home`, `/var`, `/tmp`, swap, etc. |
+| Error result | **Kernel panic** | **Emergency mode / maintenance shell** |
+ 
+### 15.8 Inspecting disks & filesystems [NOTES]
+ 
+| Goal | Command |
+|------|---------|
+| List block devices (tree) | `lsblk` ; `lsblk -f` (+FSTYPE, UUID, mount) ; `lsblk /dev/xvda` |
+| UUID, TYPE, LABEL of partitions | `sudo blkid` / `sudo blkid /dev/xvda*` |
+| Partition table | `sudo fdisk -l` ; `sudo parted /dev/xvda print` |
+| Free/used space per mounted fs | `df -h` ; inode usage `df -i` |
+| Space used by a directory | `du -sh /home/user` (`-s` summary, `-h` human) ; `du -h --max-depth=1` |
+| Mount info/options | `findmnt` ; `mount` |
+| Filesystem internals | `sudo tune2fs -l /dev/sda1` ; `sudo dumpe2fs -h` ; `xfs_info` |
+| Block size | `blockdev --getbsz /dev/sda1` ; `tune2fs -l \| grep "Block size"` |
+| Sector size | `sudo fdisk -l` ("Sector size (logical/physical): 512 / 4096") ; `smartctl -a` |
+| Kernel's view of disks | `cat /proc/partitions` ; `dmesg \| grep sd` |
+ 
+[!] **`df` vs `du`:** `df` = whole-filesystem free space; `du` = size of specific files/directories. You can **run out of inodes** (`df -i`) with plenty of GB free (millions of tiny files).
+ 
+### 15.9 Lab 08 command sequence (end-to-end) [NOTES]
+```bash
+# Part 3: explore existing disk (read-only!)
+lsblk /dev/xvda
+sudo parted /dev/xvda print            # MBR (msdos) or GPT? how many partitions? largest?
+sudo blkid /dev/xvda*                  # root partition: device, LABEL, TYPE
+df -h                                  # root fs: size, used, mounted on /
+cat /etc/fstab
+ 
+# Part 4: partition the spare disk xvdb
+sudo gdisk /dev/xvdb      # o (new GPT) → n (new; accept defaults; type 8300 Linux filesystem) → p → w
+lsblk                     # now xvdb1 exists
+ 
+# Part 5: filesystem + mount
+sudo mkfs -t ext4 /dev/xvdb1
+sudo blkid /dev/xvdb1
+sudo mkdir /mnt/expanse
+sudo mount /dev/xvdb1 /mnt/expanse
+cd /mnt/expanse && sudo touch a.txt && sudo mkdir dir1
+cd ~ && sudo umount /mnt/expanse
+ 
+# Part 6: fstab (see 15.7)
+ 
+# Part 7: "what is dead may still be read"
+echo "my fake secret one" | sudo tee /mnt/expanse/secret1.txt
+echo "my fake secret two" | sudo tee /mnt/expanse/secret2.txt
+sudo strings /dev/xvdb1 | grep "fake secret"     # both visible raw on the partition
+sudo rm /mnt/expanse/secret1.txt                 # delete one
+sudo strings /dev/xvdb1 | grep "fake secret"     # secret1 STILL readable on the raw disk!
+sudo shred -v -n 3 -z /mnt/expanse/secret2.txt   # overwrite contents 3 passes + final zero pass
+sudo strings /dev/xvdb1 | grep "fake secret"     # secret2 gone
+```
+**Key insight:** `rm` only removes the directory entry/inode link; the **data blocks remain on disk** until overwritten. `strings` scans raw bytes and prints printable text — so deleted data is still recoverable.
+ 
+**`shred`**: overwrites a file's data multiple times so it can't be recovered. Flags: `-n N` passes (default 3), `-z` final pass of zeros (hides shredding), **`-u`** deletes the file after overwriting, `-v` verbose. [!] Less reliable on **SSDs** (wear leveling), **journaling/copy-on-write/snapshot** filesystems, and RAID. Securely destroying a drive: shred the whole device or physically destroy it ("trust nothing").
+ 
+**Extra credit — virtual filesystem (loop device)** [NOTES]
+```bash
+losetup -a                                   # check used loop devices
+sudo losetup -f                              # find next free (e.g., /dev/loop0)
+sudo fallocate -l 2G /vdisk.img              # reserve 2 GB "file"   (or: sudo dd if=/dev/zero of=/vdisk.img bs=1M count=2048)
+sudo losetup /dev/loop0 /vdisk.img           # attach file as a block device
+sudo mkfs -t ext4 /dev/loop0                 # make a filesystem on it
+sudo mkdir /mnt/vfs && sudo mount /dev/loop0 /mnt/vfs
+```
+A VM's disk works this way: a file on the host presented as a disk that has its own partition table & filesystem.
+ 
+---
+ 
+## 16. Sectors, blocks, inodes, links, compression
+ 
+### 16.1 Sector vs block vs inode [NOTES]
+ 
+| Feature | **Sector** | **Block** | **Inode** |
+|---------|-----------|-----------|-----------|
+| Layer | Hardware (physical) | OS / filesystem (logical) | Filesystem (metadata) |
+| Defined by | Disk manufacturer | OS / format (`mkfs`) | Filesystem (ext4, XFS…) |
+| Stores | Raw binary data | User data (parts of files) | File info + **block pointers** |
+| Addressed by | LBA (Logical Block Address) | Block number | **Inode number** |
+| Size | **512 B** (traditional) or **4096 B** (Advanced Format) | Commonly **4096 B (4 KB)** | Fixed-size struct |
+ 
+- 1 block (4096 B) = **8 sectors** (512 B each).
+- Saving a 1 KB file still uses a **whole 4 KB block** (internal fragmentation).
+- **Inode** stores: size, owner, permissions, timestamps, link count, **pointers to data blocks** — **NOT the filename**. Names live in **directory entries** (name → inode number). Each file has exactly one inode number (`ls -i`).
+- **Reading `notes.txt`:** directory → inode number → inode lists blocks → OS maps blocks to sectors → controller reads.
+- Analogy: sector = brick, block = pallet, inode = library card (catalog).
+- **Root directory inode = #2** (ext filesystems).
+- Disk can run out of **inodes** (`df -i`) before space.
+| See… | Command |
+|------|---------|
+| Inode number | `ls -i file` |
+| Full metadata (inode, links, blocks) | `stat file` |
+| Inode capacity | `df -i` |
+| Logical block size | `blockdev --getbsz /dev/x` or `tune2fs -l` |
+| Physical sector size | `fdisk -l` / `smartctl -a` |
+ 
+### 16.2 Hard links vs symbolic links [NOTES]
+ 
+```bash
+ln target linkname       # HARD link
+ln -s target linkname    # SYMBOLIC (soft) link
+```
+ 
+| Feature | **Hard link** | **Symbolic (soft) link** |
+|---------|---------------|--------------------------|
+| Inode | **Shared** with target (same inode number) | **Own** inode; contains the **path string** |
+| Cross filesystem | **No** (inode numbers only unique per partition) | **Yes** |
+| Link to directory | **No** (prevents loops) | **Yes** |
+| If target is **moved/deleted** | Still works (data stays while ≥1 link remains) | **Breaks** ("dangling") |
+| Space | None extra (just a name entry) | Minimal (stores path) |
+| Identify | `ls -i` → identical inode numbers | `ls -l` → leading **`l`** and arrow `->` |
+| Analogy | Two catalog cards → same book | A card saying "see the Fiction card" |
+ 
+- `rm` removes a name and decrements the **link count**; data is freed only when the count reaches **0** (and no process has it open).
+- Use cases for symlinks: `current → v1.2.0` zero-downtime upgrades; nginx/apache `sites-available` → `sites-enabled`; `/bin → /usr/bin`.
+**Directories and links** [NOTES]
+- `.` is a hard link to the directory itself; `..` is a hard link to its parent. Created automatically.
+- A new empty directory has link count **2** (its name in the parent + its own `.`). Each subdirectory adds 1 (its `..`).
+- **Subdirectories = link count − 2** (`ls -ld /var`).
+- Users can't hard-link directories (infinite loops/recursion in `find`, `du`, backups).
+### 16.3 Archiving & compression [NOTES]
+ 
+- **Archiving** (the *box*): bundle many files/dirs into **one file**, preserving structure, permissions, ownership → **`tar`** (tape archive).
+- **Compression** (the *vacuum seal*): shrink size by removing redundancy → **`gzip`**, **`bzip2`**, **`xz`**.
+- **Tarball** = archive + compression.
+| Extension | Compressor | Speed | Ratio |
+|-----------|-----------|-------|-------|
+| `.tar` | none | Instant | 0 % |
+| `.tar.gz` / `.tgz` | **gzip** | Fast | Good |
+| `.tar.bz2` | **bzip2** | Slow | Better |
+| `.tar.xz` | **xz** | Very slow | **Best** |
+ 
+**`tar` options** (Lab 11 table)
+ 
+| Option | Meaning |
+|--------|---------|
+| `-c` | **C**reate an archive |
+| `-x` | e**X**tract |
+| `-t` | lis**T** contents without extracting |
+| `-v` | **V**erbose — show files processed |
+| `-f` | **F**ile — archive name follows (must be last of a bundle: `-czvf name`) |
+| `-z` | Filter through **gzip** |
+| `-j` | Filter through **bzip2** [+] |
+| `-J` | Filter through **xz** |
+| `-C dir` [+] | Extract into directory `dir` |
+ 
+```bash
+tar -czvf backup.tar.gz /path/to/data     # create gzip tarball
+tar -cJvf backup.tar.xz /path/to/data     # create xz tarball
+tar -xzvf backup.tar.gz                   # extract (modern tar auto-detects compression)
+tar -tvf backup.tar.gz                    # peek inside
+gzip file → file.gz  ·  gunzip file.gz  ·  zcat file.gz   (gzip replaces the original)
+```
+- Use **gzip** for daily backups/log rotation (fast, light CPU); **xz** for distribution/long-term (smallest, slow).
+- **zip/unzip** = archive + compress in one step, universal (Windows/Mac) but worse at preserving Linux metadata (permissions, hard links).
+- **Proving an archive is compressed:** compare sizes (`ls -lh`), `file archive.tar.gz` ("gzip compressed data"), `gzip -l`, `tar -tvf`.
+---
+ 
+## 17. Process control
+ 
+> [+] This section's course page is still empty; everything here is standard Linux process-management knowledge matched to the exam topic list and your command-table skeletons. Verify details against your slides.
+ 
+### 17.1 Terminology [+]
+ 
+| Term | Meaning |
+|------|---------|
+| **Program** | Executable file on disk (passive). |
+| **Process** | A **running instance** of a program: has a **PID**, memory space, open files, state, owner. One program can have many processes. |
+| **Application** | User-facing software (browser, editor) — may consist of **several processes**. |
+| **Service / daemon** | **Background** process with no controlling terminal (TTY `?`) that provides a function, started at boot or on demand (e.g., `sshd`, `cron`, `nginx`). "Daemon" names often end in **d**. A *service* is a daemon managed by the init system (systemd). |
+| **Thread** | Lightweight unit of execution inside a process. |
+ 
+### 17.2 Process states [+]
+ 
+| State | `ps` STAT | Meaning |
+|-------|:---------:|---------|
+| **Running** | `R` | Executing on a CPU or in the run queue ready to run |
+| **Sleeping** | `S` (interruptible) / `D` (uninterruptible, usually waiting on disk I/O) | Waiting for an event (input, timer, I/O) |
+| **Stopped** | `T` | Suspended by a signal (Ctrl+Z / `SIGSTOP`) — can be resumed |
+| **Zombie** | `Z` | Process has **finished** but its parent hasn't `wait()`ed to collect its exit status. Uses only a process-table entry. **Cannot be killed** (already dead) — fix/kill the **parent** (or the parent exits and init reaps it). |
+| **Orphan** | (shows normal state, `PPID` = 1) | **Parent died first**; the still-running child is **adopted by init/systemd (PID 1)**, which reaps it when it ends. |
+ 
+[!] **Zombie = dead but not reaped. Orphan = alive but parent is gone.** An orphan is harmless; a pile of zombies can exhaust PIDs.
+Extra STAT characters [+]: `<` high priority · `N` low priority · `s` session leader · `l` multi-threaded · `+` in foreground process group · `I` idle kernel thread. Example `Ss`, `R+`, `Sl`.
+ 
+### 17.3 Process metadata (what `ps` shows) [+]
+ 
+| Field | Meaning |
+|-------|---------|
+| **PID** | Process ID — unique number |
+| **PPID** | Parent PID — process that started it (systemd/init is PID **1**) |
+| **UID / USER** | Owner of the process (user it runs as) |
+| **TTY** | **Controlling terminal**; `pts/0` = pseudo-terminal (SSH/terminal window/tmux), `tty1` = console, `?` = none (daemon) |
+| **STAT** | State code (see above) |
+| **COMMAND / CMD** | The command line that started it |
+| **%CPU** | Share of CPU time used |
+| **%MEM** | Share of physical RAM used |
+| **PSR** | **Processor** (CPU core) the process is currently assigned to / last ran on |
+| Others | `VSZ` virtual size, `RSS` resident memory, `START`, `TIME` CPU time used, `NI` nice value, `PRI` priority |
+ 
+### 17.4 Viewing processes [+]
+ 
+```bash
+ps                 # processes in this terminal
+ps aux             # ALL processes, user-oriented (BSD style)
+ps -ef             # ALL processes, full format (shows PPID)
+ps -u alice        # processes of a user
+ps -o pid,ppid,stat,%cpu,%mem,cmd -p 1234     # chosen columns
+ps auxf   or   pstree -p      # tree view (parent/child)
+top                # live, sorted by CPU
+htop               # nicer live viewer (install maybe)
+pgrep -a sshd      # find PIDs by name
+pidof sshd         # PID(s) of a program
+```
+`top` keys: `q` quit · `P` sort by CPU · `M` sort by memory · `k` kill (asks for PID) · `1` per-core CPU · `u` filter by user · `h` help.
+`htop` keys: `F5` tree · `F6` sort · `F9` kill · `/` search · `F10` quit.
+ 
+### 17.5 Signals & killing processes [+]
+ 
+`kill` **sends a signal** (it doesn't always kill).
+ 
+| Signal | # | Meaning |
+|--------|:-:|---------|
+| `SIGHUP` | 1 | Hangup / reload config (daemons) |
+| `SIGINT` | 2 | Interrupt (**Ctrl+C**) |
+| `SIGQUIT` | 3 | Quit + core dump (Ctrl+\\) |
+| `SIGKILL` | **9** | **Force kill**, cannot be caught/ignored — no cleanup |
+| `SIGTERM` | **15** | **Polite terminate** (default of `kill`) — lets program clean up |
+| `SIGCONT` | **18** | **Continue** a stopped process |
+| `SIGSTOP` | **19** | **Pause/suspend** — cannot be caught |
+| `SIGTSTP` | 20 | Terminal stop (**Ctrl+Z**) |
+ 
+```bash
+kill 1234            # SIGTERM (15) — ask nicely
+kill -9 1234         # SIGKILL — force
+kill -SIGSTOP 1234   # or  kill -19 1234   → pause
+kill -SIGCONT 1234   # or  kill -18 1234   → resume
+killall firefox      # kill all by exact name
+pkill -f pattern     # kill by pattern
+sudo kill ...        # needed for other users' processes
+nice -n 10 cmd ; renice -n 5 -p 1234     # priority (higher nice = lower priority)
+```
+Try `kill` (15) first, then `kill -9` if it won't die.
+ 
+### 17.6 Foreground vs background; job control [+]
+ 
+- **Foreground:** occupies the terminal; you wait for it to finish. **Background:** runs while you keep using the prompt.
+- `command &` — start in background · **Ctrl+Z** — suspend foreground job (→ Stopped) · `bg %1` — resume job 1 in background · `fg %1` — bring job 1 to foreground · `jobs` — list jobs of this shell · `kill %1` — kill job 1.
+- `jobs` numbers (`%1`, `%2`) are per-shell; **PIDs** are system-wide.
+- Background jobs die when the terminal closes (SIGHUP) unless you use **`nohup cmd &`**, `disown`, or **tmux**.
+- Ctrl+C = SIGINT (kill foreground), Ctrl+D = EOF/logout, Ctrl+Z = suspend.
+### 17.7 tmux — terminal multiplexer ("pseudo terminals") [+]
+tmux runs **persistent pseudo-terminal sessions** on the server: if your SSH connection drops, the session (and programs inside) **keep running**; reattach later. Also gives multiple windows/panes in one SSH connection. Default **prefix = `Ctrl+b`** (press, release, then the key).
+ 
+See the filled table in [§20](#20-filled-in-command-tables).
+ 
+### 17.8 init / systemd in process terms [+]
+- **PID 1** is the first user-space process (init → **systemd**). Every other process descends from it (`pstree`). It adopts orphans and reaps zombies.
+- Parent→child: `fork()` creates a copy, `exec()` replaces it with a new program, `wait()` lets the parent collect exit status.
+---
+
+## 18. systemd, services, kernel
+ 
+### 18.1 Kernel — what it manages [+]
+The **kernel** is the core of the OS; it runs in privileged mode and sits between applications and hardware. It manages:
+1. **Process management & scheduling** — creating processes, giving CPU time
+2. **Memory management** — virtual memory, paging/swap, protection between processes
+3. **Device drivers / hardware** — disks, NICs, GPU, USB
+4. **Filesystems** — VFS layer, mounting, permissions
+5. **Networking stack** — TCP/IP, sockets
+6. **System calls interface** — how user programs request kernel services (`open`, `read`, `fork`, `execve`)
+7. **Security / user & permission enforcement**, **IPC**, interrupts
+Linux is a **monolithic kernel with loadable modules** (drivers loaded on demand — initramfs modules). **User space** (apps, shell) vs **kernel space**. Check: `uname -r` (version), `uname -a`, `lsmod`, `dmesg`, `lscpu`, `lshw`, `free -h`, `uptime`.
+ 
+### 18.2 init & systemd [NOTES][+]
+- **init** = the first process started by the kernel (PID 1) that brings up the rest of the system. Modern distros use **systemd** (`/sbin/init` → systemd). Older: SysV init, Upstart.
+- systemd starts services in parallel, tracks dependencies, mounts filesystems from `/etc/fstab`, manages logs (journald), and reaches **targets** (≈ runlevels): `multi-user.target` (text), `graphical.target`, `rescue.target`, `local-fs.target`, `network.target`.
+- **systemctl** manages services; **journalctl** views their logs.
+### 18.3 `systemctl` [+]
+ 
+| Action | Command |
+|--------|---------|
+| Start now | `sudo systemctl start nginx` |
+| Stop now | `sudo systemctl stop nginx` |
+| Restart (stop + start) | `sudo systemctl restart nginx` |
+| Reload config without stopping | `sudo systemctl reload nginx` |
+| **Enable** at boot | `sudo systemctl enable nginx` |
+| **Disable** at boot | `sudo systemctl disable nginx` |
+| Enable **and** start | `sudo systemctl enable --now nginx` |
+| Status / health | `systemctl status nginx` |
+| Is it running / enabled? | `systemctl is-active nginx` · `systemctl is-enabled nginx` |
+| List services | `systemctl list-units --type=service` · `systemctl --failed` |
+| Re-read unit files after editing | `sudo systemctl daemon-reload` |
+ 
+[!] **`start`/`stop` = this moment. `enable`/`disable` = what happens at the next boot.** They're independent: a service can be enabled but stopped, or running but disabled.
+ 
+Web server install/confirm (Lab 11): `sudo apt install apache2` (or `nginx`) → `systemctl status apache2` / `curl localhost`.
+ 
+### 18.4 Service unit file format [+] (Final)
+Location: `/etc/systemd/system/myapp.service` (admin) · `/lib/systemd/system/` (packages).
+```ini
+[Unit]
+Description=My Application
+After=network.target          # start after the network is up
+ 
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/myapp
+ExecStart=/usr/bin/python3 /opt/myapp/app.py
+Restart=on-failure
+ 
+[Install]
+WantedBy=multi-user.target    # which target enables it at boot
+```
+Three sections: **[Unit]** (description, dependencies/ordering), **[Service]** (how to run: `ExecStart`, `Type`, `Restart`, `User`), **[Install]** (`WantedBy` — what `enable` hooks into).
+ 
+### 18.5 `journalctl` [+]
+```bash
+journalctl -u ssh            # logs for one service (unit)
+journalctl -u ssh -f         # follow live
+journalctl -b                # since this boot
+journalctl -n 50             # last 50 lines
+journalctl --since "1 hour ago"
+journalctl -p err            # errors only
+```
+ 
+---
+ 
+## 19. Final-review extras
+ 
+> These topics appear on the course site's **Final Review** page but were not in your Exam 1 / Exam 2 lists. Course-note pages for them are still marked "TODO" on the site, so the content below is [+] standard knowledge matched to the topic list. Skip if your exam is Exam 1 or Exam 2.
+ 
+### 19.1 Programming languages [+]
+ 
+| | Interpreted | Compiled |
+|--|------------|----------|
+| Examples | **bash, Python** | **C / C++**, **Java** (to bytecode) |
+| How it runs | An **interpreter** reads and executes source at run time | A **compiler** translates source ahead of time into machine code (or bytecode) |
+| Speed | Slower | Faster |
+| Distribution | Ship source; need interpreter installed | Ship binary (per OS/CPU architecture) |
+| Errors | Found when that line runs | Many found at compile time |
+ 
+**Java: JDK vs JVM** — `javac` compiles `.java` → platform-independent **bytecode** (`.class`). The **JVM** (Java Virtual Machine) runs bytecode on any OS ("write once, run anywhere"). **JRE** = JVM + class libraries (to *run*). **JDK** = JRE + compiler `javac` + dev tools (to *develop*).
+ 
+### 19.2 Compilation in C/C++ [+]
+ 
+```
+source.c ──[1 pre-processor]──> expanded source ──[2 compiler]──> assembly (.s)
+        ──[3 assembler]──> object file (.o) ──[4 linker + libraries]──> executable
+```
+| Stage | Job | `gcc` flag to stop here |
+|-------|-----|-------------------------|
+| **1. Pre-processor** | Handles `#include`, `#define`, `#ifdef`; expands macros | `-E` |
+| **2. Compiler** | C/C++ → **assembly** | `-S` |
+| **3. Assembler** | Assembly → machine-code **object file** (`.o`) | `-c` |
+| **4. Linker** | Combines object files + libraries (static `.a` / shared `.so`) → final executable; resolves symbols | (default) |
+ 
+```bash
+gcc hello.c -o hello          # all stages → executable "hello"
+gcc -Wall -g -O2 -std=c11 hello.c -o hello
+gcc -c hello.c                # → hello.o only
+gcc main.o util.o -o app      # link objects
+g++ prog.cpp -o prog          # C++ driver
+```
+| Flag | Meaning |
+|------|---------|
+| `-o name` | output file name |
+| `-Wall` | enable common warnings |
+| `-g` | include debug info (for `gdb`) |
+| `-O0/-O2/-O3` | optimization level |
+| `-std=c11` | language standard |
+| `-c` / `-S` / `-E` | stop after compile-to-object / assembly / preprocess |
+| `-I dir` / `-L dir` / `-l lib` | include path / library path / link library (`-lm` = math) |
+ 
+**Executable formats:** Linux = **ELF** (Executable and Linkable Format; begins with bytes `7f 45 4c 46` = `\x7fELF`); Windows = **EXE** (PE format; libraries are `.dll`); macOS = Mach-O.
+Tools: `file ./a.out` (identify), `which gcc`, `whereis gcc`, **`ldd ./a.out`** (list the **shared libraries** the binary depends on, e.g., `libc.so.6`).
+ 
+### 19.3 Makefiles [+]
+ 
+`make` rebuilds only what's out of date, using a **Makefile** of rules:
+```
+target: dependencies
+<TAB>action (shell command)
+```
+- **Target** = file to build (or a name like `clean`) · **Dependencies** = files the target needs · **Action/recipe** = commands to build it. [!] Recipe lines **must begin with a TAB**, not spaces.
+- `make` runs the first target; `make clean` runs a named target. If a dependency is **newer** than the target, the action runs.
+```make
+CC = gcc
+CFLAGS = -Wall -g
+ 
+app: main.o util.o
+	$(CC) $(CFLAGS) -o app main.o util.o
+ 
+main.o: main.c util.h
+	$(CC) $(CFLAGS) -c main.c
+ 
+util.o: util.c util.h
+	$(CC) $(CFLAGS) -c util.c
+ 
+.PHONY: clean
+clean:
+	rm -f *.o app
+```
+Automatic variables: `$@` = target, `$<` = first dependency, `$^` = all dependencies.
+ 
+### 19.4 Core networking concepts [+]
+ 
+| Term | Meaning |
+|------|---------|
+| **Physical layer methods** | **Wi-Fi** (radio), **Ethernet** (copper cable), **Fiber** (light, fastest/longest) |
+| **NIC** (Network Interface Card) | Hardware/virtual interface that talks over the physical layer (`eth0`, `ens5`, `wlan0`, `lo` = loopback) |
+| **MAC address** | **Media Access Control** — 48-bit hardware address, 6 hex pairs (`00:1A:2B:3C:4D:5E`); local-network (Layer 2) identity, burned into NIC (can be spoofed) |
+| **IPv4** | **32-bit**, dotted-decimal (`192.168.1.10`), ~4.3 billion addresses |
+| **IPv6** | **128-bit**, hex with colons (`2001:db8::1`), vast address space, no NAT needed |
+| **DNS** | Domain Name System — translates **names → IPs** (port **53**). Records: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail). |
+| **DHCP** | Dynamic Host Configuration Protocol — auto-assigns **IP, subnet mask, default gateway, DNS** (DORA: Discover, Offer, Request, Acknowledge) |
+| **Subnet** | A logically separate chunk of an IP network defined by a **mask / CIDR prefix** |
+| **Route** | Rule telling the OS where to send packets for a destination; **default route** (`0.0.0.0/0`) goes to the **gateway** |
+| **Border gateway / NAT** | Router at the network edge. **Network Address Translation** maps many private IPs to one public IP (and back) so private hosts reach the internet |
+| **Port** | 16-bit number (0–65535) identifying a **service/application** on a host |
+| **Socket** | One endpoint of a connection = **IP address + port** (+ protocol), e.g., `10.0.0.5:22`. A connection is a pair of sockets. |
+| **URL** | `scheme://host[:port]/path?query#fragment` → `https://example.com:443/docs?q=1` |
+ 
+**Common ports**
+ 
+| Port | Service | Port | Service |
+|:----:|---------|:----:|---------|
+| 20/21 | FTP | 110 | POP3 |
+| **22** | **SSH / SFTP / SCP** | 143 | IMAP |
+| 23 | Telnet (insecure) | **443** | **HTTPS** |
+| 25 | SMTP | 3306 | MySQL |
+| **53** | **DNS** | 3389 | RDP |
+| 67/68 | DHCP | 5432 | PostgreSQL |
+| **80** | **HTTP** | 8080 | Alt HTTP |
+ 
+**TCP** (reliable, connection-oriented, handshake: SYN → SYN-ACK → ACK) vs **UDP** (fast, connectionless; DNS, streaming).
+ 
+### 19.5 IPv4 subnetting & CIDR [+]
+**CIDR notation** `a.b.c.d/n` — `n` = number of **network bits** (leading 1s in the subnet mask). Host bits = 32 − n. **Usable hosts = 2^(32−n) − 2** (minus network address and broadcast).
+ 
+| CIDR | Subnet mask | Addresses | Usable hosts |
+|:----:|-------------|:---------:|:------------:|
+| /8 | 255.0.0.0 | 16,777,216 | 16,777,214 |
+| /16 | 255.255.0.0 | 65,536 | 65,534 |
+| /24 | 255.255.255.0 | 256 | **254** |
+| /25 | 255.255.255.128 | 128 | 126 |
+| /26 | 255.255.255.192 | 64 | 62 |
+| /27 | 255.255.255.224 | 32 | 30 |
+| /28 | 255.255.255.240 | 16 | 14 |
+| /29 | 255.255.255.248 | 8 | 6 |
+| /30 | 255.255.255.252 | 4 | 2 |
+| /32 | 255.255.255.255 | 1 | single host |
+ 
+**Worked example:** `192.168.1.130/26` → block size 256 − 192 = **64**; subnets start at .0, .64, **.128**, .192 → network **192.168.1.128**, broadcast **192.168.1.191**, usable **.129–.190** (62 hosts), mask 255.255.255.192.
+**Same network test:** two hosts are in the same subnet if (IP AND mask) are equal.
+ 
+**Special ranges:** Private (RFC 1918) — `10.0.0.0/8`, `172.16.0.0/12` (172.16–172.31), `192.168.0.0/16`. Loopback `127.0.0.0/8` (`127.0.0.1` = localhost). Link-local/APIPA `169.254.0.0/16`. `0.0.0.0/0` = "anywhere" / default route.
+ 
+**Reading command output ("applied questions")** — from `ip a`:
+```
+2: ens5: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001 ...
+    link/ether 06:ab:cd:12:34:56 brd ff:ff:ff:ff:ff:ff     ← MAC address
+    inet 172.31.5.20/20 brd 172.31.15.255 scope global ens5 ← IPv4 / CIDR prefix / broadcast
+    inet6 fe80::...                                          ← IPv6
+```
+`/20` → mask 255.255.240.0; `ip route` shows `default via 172.31.0.1 dev ens5` (gateway).
+ 
+### 19.6 Firewalls [+]
+A **firewall** filters network traffic by rules (protocol, port, source/destination).
+- **Inbound / INPUT / ingress** = traffic **coming in** to the host/network. **Outbound / OUTPUT / egress** = traffic **leaving**.
+- **Common-sense rules:** least privilege — open only needed ports; **deny by default**; don't expose databases (3306/5432) or RDP/SSH to `0.0.0.0/0` if you can restrict to a **trusted network** (your office/home IP `x.x.x.x/32` or a CIDR).
+- **AWS Security Group** (what exam questions show): a **stateful**, instance-level virtual firewall.
+  - Rules have **Type / Protocol / Port range / Source (inbound) or Destination (outbound)**.
+  - **Allow rules only** (no explicit deny). Default: **all inbound denied, all outbound allowed**.
+  - **Stateful:** return traffic for an allowed request is automatically allowed.
+  - Source `0.0.0.0/0` = the entire IPv4 internet; `203.0.113.7/32` = exactly one IP; or another security group.
+  - Typical: SSH **22** from *my IP*, HTTP **80** & HTTPS **443** from anywhere. To make SSH work to your instance, inbound 22 must be allowed from your IP.
+- Linux host firewalls [+]: `iptables` (netfilter rules: chains INPUT / OUTPUT / FORWARD), `ufw` (simple front-end: `sudo ufw allow 22/tcp`).
+### 19.7 Networking commands [+]
+ 
+| Command | Purpose |
+|---------|---------|
+| `ip addr` (`ip a`) | Show IP/MAC of interfaces (modern replacement for `ifconfig`) |
+| `ip route` | Show routing table / default gateway |
+| `ip link` | Interface up/down state |
+| `ifconfig` | Legacy interface config/view (net-tools) |
+| `route -n` | Legacy routing table |
+| `ping -c 4 host` | Test reachability (ICMP echo); round-trip time |
+| `curl URL` | Transfer data from a URL; `-I` headers only, `-o file`, `-L` follow redirects |
+| `wget URL` | Download a file (`-O name`) — note raw vs blob GitHub URLs |
+| `hostname` / `hostname -I` | System name / its IPs |
+| `nslookup name` | Query **DNS** for a name's IP |
+| `arp -a` | IP ↔ MAC table of the local network |
+| `iptables -L -n` | List firewall rules |
+| `nmap host` | **Port scan** — which ports are open |
+| `traceroute host` | Show each router hop to a destination |
+| `tcpdump -i eth0` | Capture/inspect packets |
+| `ss -tuln` / `netstat -tuln` | Listening sockets/ports |
+ 
+### 19.8 Network protocols [+]
+**HTTP** — HyperText Transfer Protocol; **request/response**, **stateless**, text, port **80**. Methods: **GET** (read), **POST** (submit), **PUT** (replace), **DELETE**, HEAD. Status codes: **200** OK · **301/302** redirect · **400** bad request · **401** unauthorized · **403** forbidden · **404** not found · **500** server error.
+ 
+**HTTPS** — HTTP over **TLS/SSL**, port **443**: **encrypts** traffic, **authenticates** the server, protects integrity.
+- A server presents a **digital certificate** (X.509) containing its public key + domain name, **signed by a Certificate Authority (CA)** (e.g., Let's Encrypt, DigiCert). Your OS/browser ships a list of **trusted root CAs**; trust follows the **chain of trust** (root → intermediate → server cert). Certificates expire and must match the domain.
+**SSH** (port 22) — commands `ssh`, `ssh-keygen`, `sftp`, `scp`; files **private key**, **public key**, **`config`**, **`known_hosts`** (server fingerprints), **`authorized_keys`** (allowed public keys). Details in [§2](#2-ssh--ssh-keys).
+ 
+---
+ 
+## 20. Filled-in command tables
+ 
+*(These are the empty tables from your study doc, completed. Per your instructions the Windows column is shown **only** in the first two tables because those tables explicitly contain Windows commands; everything else is Linux/Ubuntu.)*
+ 
+### 20.1 Windows PowerShell ↔ Linux/Mac
+ 
+| Windows (PowerShell) | Linux / Mac | Action |
+|----------------------|-------------|--------|
+| `help` (`Get-Help`) | `man` | Show help / the manual page for a command |
+| `Get-Location` | `pwd` | Print the current (working) directory |
+| `Get-ChildItem` | `ls` | List files and directories |
+| `mkdir` | `mkdir` | Make a new directory |
+| `Set-Location` | `cd` | Change directory |
+ 
+| Windows (PowerShell) | Linux / Mac | Action |
+|----------------------|-------------|--------|
+| `New-Item` | `touch` | Create a new (empty) file |
+| `Move-Item` | `mv` | Move **or rename** a file/directory |
+| `Copy-Item` | `cp` | Copy a file/directory |
+| `Remove-Item` | `rm` | Delete a file (`-r` for directories) |
+| `notepad.exe` | `vim` (or `nano`) | Open a text editor |
+ 
+### 20.2 git commands
+ 
+| git command | Description |
+|-------------|-------------|
+| `git clone repo_URI` | **Downloads** a copy of a remote repository (with full history) to your computer; `repo_URI` is the SSH or HTTPS address. |
+| `git status` | Shows the state of the working directory & staging area: current branch, **staged** changes, **modified but unstaged** files, **untracked** files. |
+| `git add filename` | **Stages** the changes in `filename` (moves them to the staging area) so they'll be included in the next commit. `git add .` stages everything. |
+| `git commit` | **Saves** the staged changes as a snapshot in the **local** repository; opens an editor for a message (use `-m "message"` inline). |
+| `git push` | **Uploads** your local commits to the remote repository (GitHub). |
+| `git pull` | **Downloads** new commits from the remote and **merges** them into your current branch (`fetch` + `merge`). Needed before push if the remote has work you don't. |
+ 
+### 20.3 `ssh config` options
+ 
+| ssh config Option | Description |
+|-------------------|-------------|
+| `Host` | Alias (nickname) for the connection block; what you type after `ssh` (`ssh myserver`). |
+| `HostName` | The actual hostname or **IP address** of the remote system. |
+| `User` | The **username on the remote** system to log in as. |
+| `Port` | The remote SSH port (default **22**). |
+| `IdentityFile` | Path to the **private key** file used for authentication. |
+ 
+### 20.4 Device management commands
+ 
+| Command | Description |
+|---------|-------------|
+| `lsblk` | **List block devices** — tree of disks/partitions/loop devices with NAME, SIZE, TYPE, MOUNTPOINT (`-f` adds filesystem type, label, UUID). |
+| `blkid` | Prints block-device attributes: **UUID, LABEL, TYPE (filesystem), PARTUUID** (needs sudo for all devices). The UUID is what you put in `fstab`. |
+| `parted` | Partition editor for **MBR and GPT**; interactive or one-line scripting; can **resize**; changes are written **immediately**. `parted /dev/xvda print` shows the table. |
+| `gdisk` | **GPT fdisk** — interactive, menu-driven GPT partition manager (`p` print, `o` new GPT, `n` new partition, `i` info, `w` write). Buffered until `w`. |
+| `gdisk -l` | **List** the partition table of a device (e.g., `sudo gdisk -l /dev/xvda`) and exit — read-only; also reports whether the disk is MBR/GPT. |
+| `strings` | Prints **sequences of printable characters** found in a binary file or raw device — used to peek inside executables/partitions; can reveal **deleted data still on disk**. |
+ 
+### 20.5 Filesystem management commands
+ 
+| Command | Description |
+|---------|-------------|
+| `df -h` | **Disk free** — space size/used/available/use% for each **mounted filesystem**, **h**uman-readable (K/M/G). |
+| `/etc/fstab` | The **filesystem table** *file*: lists filesystems to mount automatically at boot (six fields: device, mount point, type, options, dump, pass). |
+| `mkfs` | **Make filesystem** — formats a partition with a filesystem (`mkfs -t ext4 /dev/xvdb1`); **erases** existing data. |
+| `mount` | **Attach** a filesystem to a directory (mount point) (`mount /dev/xvdb1 /mnt/expanse`). With no arguments it lists mounted filesystems. |
+| `umount` | **Detach** (unmount/"eject") a filesystem by mount point or device; fails if busy. |
+| `mount -a` | **Mount all** filesystems listed in `/etc/fstab` that aren't already mounted — used to **test** fstab edits without rebooting. |
+| `shred` | **Overwrites** a file/device repeatedly (`-n` passes, `-z` zero pass, `-u` delete after) so data can't be recovered. |
+ 
+### 20.6 Process management — actions & commands
+ 
+| Action | Command or Keybind |
+|--------|--------------------|
+| Check process CPU/memory usage | `top` (live; `P` sort CPU, `M` sort mem) · `htop` · `ps aux` (`%CPU`, `%MEM` columns) · for one PID: `ps -o pid,%cpu,%mem,cmd -p PID` |
+| Show running processes | `ps aux` or `ps -ef` (all) · `ps` (this terminal only) |
+| Show detailed process tree | `pstree -p` · `ps auxf` (forest) · `ps -ejH` · `htop` then `F5` |
+| Find a process by name | `pgrep -a name` · `pidof name` · `ps aux` piped to `grep name` |
+| Kill a process by PID | `kill PID` (sends **SIGTERM 15**, graceful) |
+| Force kill a process by PID | `kill -9 PID` (**SIGKILL**) |
+| Pause / suspend a process by PID | `kill -STOP PID` (or `kill -19 PID`) |
+| Resume a suspended process by PID | `kill -CONT PID` (or `kill -18 PID`) |
+ 
+### 20.7 `ps` field meanings
+ 
+| Field | Meaning |
+|-------|---------|
+| PID | **Process ID** — unique number identifying the process |
+| PPID | **Parent** Process ID — the process that launched it (1 = init/systemd) |
+| UID / USER | **User** that owns/runs the process |
+| TTY | **Controlling terminal** (`pts/0` pseudo-terminal, `tty1` console, `?` = none → daemon) |
+| STAT | Process **state** code: `R` running, `S` sleeping, `D` uninterruptible sleep, `T` stopped, `Z` zombie (+ modifiers `<` `N` `s` `l` `+`) |
+| COMMAND / CMD | The **command** (and arguments) that started the process |
+| %CPU | Percentage of **CPU** time the process is using |
+| %MEM | Percentage of physical **memory (RAM)** used |
+| PSR | The **processor/CPU core** the process is currently running on (last ran on) |
+ 
+### 20.8 Job control
+ 
+| Action | Command or Keybind |
+|--------|--------------------|
+| Show current jobs | `jobs` (add `-l` for PIDs) |
+| Run a command in background | `command &` |
+| Pause current foreground job | **`Ctrl + Z`** (sends SIGTSTP; job becomes *Stopped*) |
+| Send job to the background | `bg %N` (resumes a stopped job in the background; `%N` = job number from `jobs`) |
+| Bring job to the foreground | `fg %N` |
+| Kill a background / stopped job | `kill %N` (or `kill -9 %N`, or `kill PID`) |
+ 
+### 20.9 tmux
+ 
+Default **prefix = `Ctrl+b`** — press it, release, then press the key.
+ 
+| Action | Command or Keybind |
+|--------|--------------------|
+| Start a new session and set a name | `tmux new -s name` (long form: `tmux new-session -s name`) |
+| List tmux sessions | `tmux ls` (`tmux list-sessions`) |
+| Attach to session by name | `tmux attach -t name` (or `tmux a -t name`) |
+| Kill session by name | `tmux kill-session -t name` |
+| Detach from session | `Ctrl+b` then `d` |
+| Split pane horizontally | `Ctrl+b` then `"` (panes stacked **top / bottom**) |
+| Split pane vertically | `Ctrl+b` then `%` (panes **side by side**, left / right) |
+| Switch panes | `Ctrl+b` then **arrow key** (or `o` to cycle) |
+| Close pane | type `exit` / `Ctrl+d` in it, or `Ctrl+b` then `x` (confirm `y`) |
+ 
+> [!] tmux's naming: `"` is called a **horizontal split** (the dividing line is horizontal) and `%` a **vertical split**. Some people say the opposite — if the exam gives screenshots, go by the picture. Extras: `Ctrl+b c` new window, `n`/`p` next/prev window, `[` scroll mode (`q` exits), `z` zoom pane, `$` rename session.
+ 
+---
+ 
+## 21. Quiz bank with answers
+ 
+> Everything from **Review Questions 1** and **Review Questions 2** in your study doc, with the correct answer and the reasoning. Duplicates between the two sets are cross-referenced.
+>
+> [!] **Gaps/typos found in your source doc**
+> - **Review 1 Q11** and **Q18**: the answer key exists but the question text is missing from your doc. Reconstructed below from the answers.
+> - **Review 2 Q7** (SSH port) and **Q18** (string comparison): the key's *letter* doesn't match the option list order, but the **content** answer is right (port **22**; operator **`==`**). Memorize the content, not the letter.
+> - The Overview says there are **54 questions** (Q40–Q54 "Practical Exercises with real data"), but only Q1–Q39 are in your doc. [§22](#22-extra-practice-problems) adds equivalent practice with answers.
+ 
+### Review Questions 1
+ 
+#### Shells
+- **Q1.** Which is a shell used on your Ubuntu machine? → **b) bash** (PowerShell/cmd are Windows; Z shell exists but bash is Ubuntu's default).
+- **Q2.** Common Windows command-line shell? → **c) PowerShell** (zsh/bash/sh are Unix-like).
+#### Files, directories & OS structure
+- **Q3.** `ls ../..` → **b) lists files two directories up** from the current location (`..` = parent; two of them = grandparent).
+- **Q4.** List files → **a) `ls`** (`dir` is Windows, `list`/`show` don't exist).
+- **Q5.** Create directory → **a) `mkdir`** (`touch` creates files).
+- **Q6.** Remove a directory → **c) `rmdir`** (removes **empty** directories; `rm -r` removes non-empty ones).
+- **Q7.** Remove a file → **a) `rm`**.
+- **Q8.** Copy files → **b) `cp`** (`mv` moves, `cat` prints, `ln` links).
+- **Q9.** `cat` → **b) displays the content of a file**.
+#### SSH
+- **Q10.** Primary use of SSH → **b) a secure, encrypted connection to remote systems**.
+- **Q11.** *(question text missing in your doc — likely "Which command connects as user `ubuntu` to host 192.168.0.0?")* → **b) `ssh ubuntu@192.168.0.0`** (format `ssh user@host`).
+- **Q12.** Requirement for SSH (key) authentication → **b) public and private key pairs**.
+- **Q13.** Config `Host server1 / HostName 192.168.1.100 / User admin / IdentityFile ~/.ssh/server_key` is equivalent to → **b) `ssh -i ~/.ssh/server_key admin@192.168.1.100`**.
+- **Q14.** Remote username in that config → **b) `admin`** (`User` line).
+#### Scripting
+- **Q15.** `echo` → **a) prints a message to the console**.
+- **Q16.** Check a file exists → **a) `test -e file`**.
+- **Q17.** Read user input → **a) `read`**.
+- **Q18.** *(question text missing — likely "Which loop runs until a condition becomes true?")* → **c) `until` loop**.
+- **Q19.** Default bash script extension → **b) `.sh`**.
+- **Q20.** Make a script executable → **a) `chmod +x script.sh`**.
+- **Q21.** Safely read a file after checking existence → **d) both a and c** — `-f` (regular file) and `-e` (exists) both work; `-d` tests for a *directory* and is wrong.
+- **Q22.** getopts script with `-h` help, `-f` filename, `-n` number; set filename `data.txt`, number `42` → **`./script.sh -f data.txt -n 42`**.
+#### File permissions
+- **Q23.** `chmod` → **b) changes the permissions of a file** (ownership = `chown`).
+- **Q24.** `chmod 755 script.sh` → **a) user `rwx`, group `r-x`, other `r-x`** (7=4+2+1, 5=4+1).
+- **Q25.** `-rw-r--r--`, owner `john`, group `staff`; can `mary` (in `staff`) edit? → **b) No** — group has only read.
+- **Q26.** Script `-rw-r--r--`; run with `./script.sh`? → **b) No** — no execute bit.
+#### User management
+- **Q27.** Add `alice` to `developers` → **a) `usermod -a -G developers alice`** (`-a` append, `-G` supplementary group; group name then user).
+#### Text processing
+- **Q28.** Replace all `oldserver` with `newserver` → **b) `sed 's/oldserver/newserver/g' hosts.txt`** (`g` = every occurrence per line).
+- **Q29.** Favorite food of people whose first name contains 'o' → **a) `awk '$1 ~ /o/ {print $4}' data`** (`~` regex match on field 1; `$4` = food).
+#### Regular expressions
+- **Q30.** Match "cat" or "dog" → **b) `grep -E "(cat|dog)" file.txt`** (`-E` for alternation).
+- **Q31.** `^[Tt]est\s\$[0-9]{2,3}$` matches → **a) `Test $25`**.
+- **Q32.** Files ending in `.txt` only → **c) `\.txt$`**.
+#### Git
+- **Q33.** `git commit -m "message"` → **b) commits staged changes with a message**.
+- **Q34.** Check repo status → **a) `git status`**.
+- **Q35.** `git pull` → **a) downloads and merges changes from the remote**.
+- **Q36.** Stage files → **c) `git add`**.
+- **Q37.** `git clone` → **b) downloads a remote repository**.
+- **Q38.** Push rejected ("remote contains work you do not have locally") → **b) `git pull`** first.
+- **Q39.** Modified `main.java` (not staged) → **a) `git add main.java; git commit -m "update"; git push`**.
+### Review Questions 2 (new/different items; repeats cross-referenced)
+ 
+#### Shells
+- **Q1–Q2** same as R1 Q1–Q2 → **bash**; **PowerShell**.
+- **Q3.** Default shell of most modern Linux distros → **bash** (not sh, csh, fish).
+#### SSH
+- **Q4–Q5** same as R1 Q10, Q12 → secure encrypted connection; **public/private key pair**.
+- **Q6.** Which key must NEVER be shared? → **Private key**.
+- **Q7.** Default SSH port → **22** (21 = FTP, 80 = HTTP, 443 = HTTPS). *(Your key says "d)" but 22 is listed 2nd; content is what matters.)*
+#### Files & directories
+- **Q8–Q11** same as R1 → `ls`; `mkdir`; `rm`; `cp`.
+- **Q12.** `pwd` → **prints the working directory**.
+- **Q13.** Move a file → **`mv`** (also renames).
+#### Scripting
+- **Q14.** Common Linux scripting shell → **Bash**.
+- **Q15.** Define a variable → **`name="John"`** (no spaces around `=`).
+- **Q16.** Interpreter line → **`#!/bin/bash`**.
+- **Q17.** If/else syntax →
+```bash
+  if [ "$var" -eq 1 ]
+  then
+    echo "True"
+  else
+    echo "False"
+  fi
+```
+- **Q18.** String comparison operator → **`==`** (`-eq` is numeric; `===` doesn't exist in bash).
+- **Q19.** Numeric greater-than → **`-gt`** (`-ge` is ≥, `-lt` is <, `>` is a redirect inside `[ ]`).
+- **Q20.** for loop → `for i in {1..5}; do echo $i; done`.
+- **Q21.** while loop → **repeats commands as long as a condition is true**.
+- **Q22.** Check a file exists → **`[ -e filename ]`** (`test -f filename` also works but only for *regular files*).
+- **Q23.** Append output → **`echo "Hello" >> file.txt`** (`>` overwrites; `<<<` is a here-string).
+- **Q24.** Test directory → **`-d`** (`-f` file, `-e` exists).
+- **Q25.** Take user input → **`read`**.
+- **Q26.** Store into `username` → **`read username`**.
+- **Q27.** `getopts` → **parses command-line options and arguments**.
+#### Git
+- **Q28–Q32** same as R1 Q33–Q37 → commit (with message); `git status`; pull (download+merge); `git add`; clone.
+- **Q33.** Show commit history → **`git log`**.
+- **Q34.** Undo changes in working directory → **`git restore`** (`git revert` makes a new commit undoing an old one; `git reset` moves HEAD/unstages; `git undo` doesn't exist).
+#### Linux commands & permissions
+- **Q35.** Default extension → **`.sh`**. **Q36.** `chmod` → changes **permissions**. **Q37.** Executable → **`chmod +x script.sh`**. **Q38.** `cat` → **displays file content**.
+- **Q39.** `chown` → **changes file ownership**.
+- **Q40.** In `-rwxr-xr--` the **group** permissions are the middle three `r-x` → **read and execute**. (User `rwx`, other `r--`.)
+#### Command functionality
+- **Q41.** `ls -l` → **long format listing with details** (permissions, owner, size, date). Hidden files need `-a`.
+- **Q42.** `chmod 755 script.sh` → **execute for everyone, write only for the owner** (everyone also gets read). Not "all permissions to all" (that's 777).
+- **Q43.** `grep "error" logfile.txt` → **searches for "error" in logfile.txt and displays matching lines**.
+- **Q44.** `df -h` → **disk space usage in human-readable format** (not format/defragment).
+- **Q45.** `sed 's/cat/dog/g' animals.txt` → **replaces all "cat" with "dog"** (prints; doesn't modify the file without `-i`).
+- **Q46.** `echo "Hello World" > greetings.txt` → **overwrites** greetings.txt with the text (`>>` would append).
+- **Q47.** `head -n 5 myfile.txt` → **first 5 lines**.
+- **Q48.** `tail -f logfile.txt` → **continuously monitors and shows new lines** appended.
+- **Q49.** `du -sh /home/user` → **disk usage summary of that directory, human-readable**.
+---
+ 
+## 22. Extra practice problems
+ 
+> Your doc described "Practical Exercises Q40–Q54 (grep/sed/awk with real data)" but didn't include them. These cover the same skills. Cover the answers and try first.
+ 
+### 22.1 grep / sed / awk with real data
+ 
+`employees.txt`
+```
+Alice Johnson 34 Engineering 85000
+Bob Wilson 28 Marketing 62000
+Carol Davis 45 Engineering 98000
+Dan Brown 39 Sales 71000
+Eve Martin 31 Sales 67000
+```
+Fields: `$1` first, `$2` last, `$3` age, `$4` dept, `$5` salary.
+ 
+| # | Task | Answer |
+|---|------|--------|
+| 1 | Show lines for the Engineering department | `grep Engineering employees.txt` |
+| 2 | Show everyone **not** in Sales | `grep -v Sales employees.txt` |
+| 3 | Count the Sales employees | `grep -c Sales employees.txt` → `2` |
+| 4 | Show line numbers of matches for "Davis" | `grep -n Davis employees.txt` → `3:Carol Davis …` |
+| 5 | Lines whose first name starts with a vowel | `grep -E '^[AEIOU]' employees.txt` → Alice, Eve |
+| 6 | Print first and last names | `awk '{print $1, $2}' employees.txt` |
+| 7 | Names of those earning more than 70000 | `awk '$5 > 70000 {print $1, $2}' employees.txt` → Alice, Carol, Dan |
+| 8 | Total payroll | `awk '{s+=$5} END{print s}' employees.txt` → `383000` |
+| 9 | Average age | `awk '{a+=$3} END{print a/NR}' employees.txt` → `35.4` |
+| 10 | Print line number and last name | `awk '{print NR, $2}' employees.txt` |
+| 11 | Only lines with exactly 5 fields | `awk 'NF == 5' employees.txt` |
+| 12 | Last names of people in Sales | `awk '$4 == "Sales" {print $2}' employees.txt` → Brown, Martin |
+| 13 | First names of people whose last name contains `on` | `awk '$2 ~ /on/ {print $1}' employees.txt` → Alice (Johnson), Bob (Wilson) |
+| 14 | Replace "Sales" with "Business" (print only) | `sed 's/Sales/Business/' employees.txt` |
+| 15 | Delete the Marketing line (print only) | `sed '/Marketing/d' employees.txt` |
+| 16 | Same as 14 but edit the file and keep a backup | `sed -i.bak 's/Sales/Business/' employees.txt` |
+| 17 | Print only lines 2–3 | `sed -n '2,3p' employees.txt` |
+| 18 | Swap first/last name order | `sed -E 's/^(\w+) (\w+)/\2 \1/' employees.txt` |
+| 19 | Employees per department (bonus) | `awk '{c[$4]++} END{for(d in c) print d, c[d]}' employees.txt` |
+| 20 | Dept names sorted, unique, with counts | `awk '{print $4}' employees.txt \| sort \| uniq -c` |
+ 
+`access.log`
+```
+192.168.1.10 - GET /index.html 200
+192.168.1.11 - GET /about.html 404
+192.168.1.10 - POST /login 200
+192.168.1.12 - GET /index.html 500
+```
+| # | Task | Answer |
+|---|------|--------|
+| 21 | Count each status code | `awk '{print $NF}' access.log \| sort \| uniq -c` |
+| 22 | IPs that got errors (≥400) | `awk '$NF >= 400 {print $1}' access.log` → .11, .12 |
+| 23 | Requests per IP, busiest first | `awk '{print $1}' access.log \| sort \| uniq -c \| sort -nr` |
+| 24 | All POST requests | `grep POST access.log` or `awk '$3 == "POST"' access.log` |
+| 25 | Lines for `/index.html` with 200 | `grep '/index.html 200$' access.log` |
+ 
+`/etc/passwd`-style
+| # | Task | Answer |
+|---|------|--------|
+| 26 | List all usernames | `awk -F: '{print $1}' /etc/passwd` or `cut -d: -f1 /etc/passwd` |
+| 27 | Regular users (UID ≥ 1000) | `awk -F: '$3 >= 1000 {print $1}' /etc/passwd` |
+| 28 | Users whose shell is bash | `grep ':/bin/bash$' /etc/passwd` |
+| 29 | Count of each login shell | `awk -F: '{print $NF}' /etc/passwd \| sort \| uniq -c` |
+ 
+### 22.2 Permissions drills
+ 
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Numeric for `-rwxr-x---` | **750** |
+| 2 | Symbolic for `640` | `rw-r-----` |
+| 3 | Make `file` readable/writable by owner and group, read-only for others | `chmod 664 file` (or `chmod ug=rw,o=r file`) |
+| 4 | Remove all access for others | `chmod o-rwx file` (or `o=`) |
+| 5 | Which bits needed to `cd` into a dir and list its contents? | `x` (to enter) + `r` (to list) |
+| 6 | Needed to create/delete files in a dir | `w` **and** `x` on the directory |
+| 7 | Make a script runnable by only its owner | `chmod 700 script.sh` (or `u+x`, others none) |
+| 8 | Give ownership to `bob` and group `dev` | `sudo chown bob:dev file` |
+| 9 | `chmod 000 f` then `cat f` as the owner — works? | No (permission denied) — owner bits are what apply |
+| 10 | SSH says "UNPROTECTED PRIVATE KEY FILE" — fix | `chmod 600 ~/.ssh/key.pem` |
+ 
+### 22.3 Redirection / streams drills
+ 
+| # | Goal | Answer |
+|---|------|--------|
+| 1 | Save only the error messages of `ls /nope /etc` to `err.txt` | `ls /nope /etc 2> err.txt` |
+| 2 | Hide errors | `cmd 2> /dev/null` |
+| 3 | Everything (out + err) into `all.log` | `cmd > all.log 2>&1` or `cmd &> all.log` |
+| 4 | Append sorted unique lines of `in.txt` to `out.txt` | `sort -u in.txt >> out.txt` |
+| 5 | Show output on screen **and** save it | `cmd \| tee out.txt` |
+| 6 | Count lines produced by `ls` | `ls \| wc -l` |
+| 7 | Feed `names.txt` into `sort` | `sort < names.txt` |
+| 8 | What does `echo hi > f; echo yo > f; cat f` print? | `yo` (second `>` overwrote) |
+| 9 | And with `>>` the second time? | `hi` then `yo` |
+| 10 | What goes where: `./s.sh > ok.log 2> bad.log` | stdout → `ok.log`, stderr → `bad.log` |
+ 
+### 22.4 Script-writing drills
+ 
+**1. Does the file given as argument exist?**
+```bash
+#!/bin/bash
+if [ -e "$1" ]; then echo "$1 exists"; else echo "$1 not found"; fi
+```
+**2. Print the even numbers 2–10**
+```bash
+for i in {1..10}; do
+  if [ $((i % 2)) -eq 0 ]; then echo $i; fi
+done
+# or: for i in $(seq 2 2 10); do echo $i; done
+```
+**3. Ask yes/no with `case`**
+```bash
+read -p "Continue? (y/n) " ans
+case $ans in
+  y|Y|yes) echo "Continuing" ;;
+  n|N|no)  echo "Stopping"; exit 0 ;;
+  *)       echo "Invalid"; exit 1 ;;
+esac
+```
+**4. Function that adds two numbers**
+```bash
+add() { echo $(( $1 + $2 )); }
+result=$(add 3 4); echo "$result"     # 7
+```
+**5. getopts: `-n name`, `-v` verbose** — see [§9.10](#910-getopts--parsing-flags--exam-2). Run: `./greet.sh -v -n Alice`.
+**6. Loop over every line in a file and print its length**
+```bash
+while read -r line; do echo "${#line}: $line"; done < file.txt
+```
+**7. Fix the bug:** `NAME = "Bob"` → `NAME="Bob"`; `if [$X -eq 1]` → `if [ "$X" -eq 1 ]`.
+ 
+### 22.5 Regex drills
+ 
+| # | Pattern goal | Answer (ERE) |
+|---|--------------|--------------|
+| 1 | Line is exactly 3 digits | `^[0-9]{3}$` |
+| 2 | Starts with a capital letter | `^[A-Z]` |
+| 3 | Ends with `.com` | `\.com$` |
+| 4 | "color" or "colour" | `colou?r` |
+| 5 | US phone `555-1234` | `^[0-9]{3}-[0-9]{4}$` |
+| 6 | One or more spaces/tabs | `[[:space:]]+` |
+| 7 | Blank line | `^$` (or `^\s*$`) |
+| 8 | Any 'a' followed by any 2 chars then 'b' | `a..b` |
+| 9 | Lines starting with `#` | `^#` |
+| 10 | Does `^[Tt]est\s\$[0-9]{2,3}$` match `test $1000`? | No — 4 digits exceed `{2,3}` |
+ 
+### 22.6 Disks / filesystems / boot drills
+ 
+1. **Order of operations to add a new empty disk `/dev/xvdb`:** partition it (`gdisk`/`fdisk`/`parted`) → `mkfs -t ext4 /dev/xvdb1` → `mkdir /mnt/x` → `mount /dev/xvdb1 /mnt/x` → get UUID with `blkid` → add line to `/etc/fstab` → `umount` then `mount -a` to test.
+2. **MBR or GPT?** `sudo fdisk -l` → "Disklabel type: dos" = MBR, "gpt" = GPT; or `sudo parted -l`.
+3. **Disk is 4 TB — which partition table?** GPT (MBR tops out at 2 TB).
+4. **You need 6 partitions on a BIOS/MBR disk** — create 3 primary + 1 extended with logical drives (MBR max 4 primary).
+5. **`df -h` shows 100 % on `/boot` — what do you do?** `sudo apt autoremove --purge`, then `sudo update-grub`; never `rm` the kernel files.
+6. **System enters emergency mode after you edited fstab** — likely a bad entry (wrong UUID/typo, missing device without `nofail`); fix/restore `/etc/fstab.bak`.
+7. **Why does a deleted file's text still appear in `strings /dev/xvdb1`?** Deleting removes the directory entry and frees the inode/blocks but doesn't overwrite the data; `shred` overwrites it.
+8. **Order the boot:** power on → UEFI/BIOS → POST → bootloader (GRUB) → kernel (+initramfs) → systemd (PID 1) → services → login.
+9. **File A has inode 5000. You `ln A B` and `ln -s A C`.** B shows inode 5000 (hard); C has its own inode and `l` type. `rm A`: B still reads; C is broken.
+10. **A 1 KB file on ext4 (4 KB blocks) uses how much disk?** One 4 KB block (plus its inode).
+### 22.7 Process drills
+ 
+1. `ps aux` line: `root 1 0.0 0.1 ... ? Ss ... /sbin/init` — user `root`, PID 1, parent none, **no TTY (`?`)**, state **S**leeping + session leader, command init/systemd.
+2. **Start `sleep 300`, suspend, resume in background, bring back, stop it:** `sleep 300` → `Ctrl+Z` → `bg` → `jobs` → `fg` → `Ctrl+C`. (or `sleep 300 &` to start in background directly).
+3. **A process won't die with `kill PID`:** try `kill -9 PID`. If it's a **zombie**, kill/restart its **parent** (`ps -o ppid= -p PID`).
+4. **Keep a long task running after SSH disconnect:** `tmux new -s work`, run it, `Ctrl+b d`; later `tmux attach -t work`. (or `nohup cmd &`).
+5. **Service `nginx` should start on every boot and right now:** `sudo systemctl enable --now nginx`.
+6. **Config changed, don't drop connections:** `sudo systemctl reload nginx` (if supported), else `restart`.
+7. **See why a service failed:** `systemctl status svc`, `journalctl -u svc -b`.
+8. **Orphan or zombie?** Alive child, `PPID` = 1 → orphan. Status `Z`/`<defunct>` → zombie.
+### 22.8 Git scenario drills
+ 
+1. First-time setup with SSH: `ssh-keygen -t ed25519 -C "email"` → copy `~/.ssh/id_ed25519.pub` to GitHub → `git clone git@github.com:user/repo.git` → `git config --global user.name/user.email`.
+2. Edit → publish: `git status` → `git add file` → `git commit -m "msg"` → `git push`.
+3. Push rejected → `git pull` (resolve conflicts if any) → `git push`.
+4. Discard unwanted edits to `a.txt` → `git restore a.txt`.
+5. Unstage a file you added by mistake → `git restore --staged a.txt`.
+6. See history → `git log --oneline`.
+7. Keep `*.log` and `secrets.env` out of the repo → add the patterns to `.gitignore`.
+### 22.9 Short-answer "compare & contrast" (model answers)
+ 
+| Pair | Key difference |
+|------|----------------|
+| **Terminal vs shell** | Terminal = window/emulator (the "screen"); shell = program interpreting your commands (bash). |
+| **Console vs terminal** | Console = original physical monitor+keyboard connection; terminal = software emulation of one. |
+| **Absolute vs relative path** | Absolute starts at `/` (or drive); relative depends on current directory. |
+| **`>` vs `>>`** | `>` overwrites; `>>` appends. |
+| **stdout vs stderr** | FD 1 normal output; FD 2 errors; can be redirected separately (`2>`). |
+| **`source script` vs `./script`** | `source` runs in the *current* shell (changes persist); `./` runs in a *child* (changes lost; needs `x` bit + shebang). |
+| **`'single'` vs `"double"` quotes** | Single = literal; double = expands `$var`, `$(cmd)`, backticks. |
+| **`echo` vs `printf`** | `echo` auto-newline, simple; `printf` formatted, no auto newline, more portable. |
+| **`[ ]` vs `[[ ]]`** | `[ ]` = `test` command; `[[ ]]` = extended bash keyword (patterns, regex, safer quoting). |
+| **`while` vs `until`** | while: loop while condition true; until: loop until condition becomes true. |
+| **Login vs non-login shell** | Login reads `/etc/profile` + `~/.profile`-family; non-login reads `~/.bashrc`. |
+| **Shell var vs env var** | Env vars are `export`ed and inherited by child processes. |
+| **`chmod` vs `chown` vs `chgrp`** | permissions / owner (and group) / group. |
+| **`su` vs `sudo`** | `su` switches user (needs that user's password); `sudo` runs a single command with privileges using *your* password per sudoers policy. |
+| **`adduser` vs `useradd`** | adduser = interactive friendly wrapper (home, group, password prompt); useradd = low-level, needs flags (`-m`). |
+| **Primary vs secondary group** | Primary in `/etc/passwd` (default group of new files); secondary listed in `/etc/group`. |
+| **Hard vs symbolic link** | Hard = another name for same inode (no cross-fs/dirs); symlink = file holding a path (breaks if target moves). |
+| **Sector vs block vs inode** | Hardware unit / filesystem allocation unit / file metadata record. |
+| **MBR vs GPT** | 2 TB & 4 primary & BIOS vs 9.4 ZB & 128 & UEFI with backup + CRC. |
+| **BIOS vs UEFI** | Legacy 16-bit/MBR/text vs modern GUI/GPT/Secure Boot/faster. |
+| **`fdisk`/`gdisk` vs `parted`** | Buffered (write with `w`) vs live/immediate; parted can resize and script. |
+| **`mount` vs `/etc/fstab`** | Manual attach now vs automatic attach at boot. |
+| **`rm` vs `shred`** | Removes the name only vs overwrites the data first. |
+| **Thick vs thin disk** | Space all reserved now vs grows as used. |
+| **Type 1 vs Type 2 hypervisor** | Runs on bare metal vs runs as an app on a host OS. |
+| **Process vs daemon vs service** | Running program instance; background process without a TTY; daemon managed by systemd. |
+| **Zombie vs orphan** | Finished but not reaped vs running but parent died (adopted by PID 1). |
+| **`kill` vs `kill -9`** | SIGTERM (graceful) vs SIGKILL (force, no cleanup). |
+| **`start` vs `enable`** | Run now vs run at boot. |
+| **`restart` vs `reload`** | Stop+start vs re-read config without stopping. |
+| **`git add` / `commit` / `push`** | Stage / save locally / upload to remote. |
+| **`git pull` vs `git fetch`** | Fetch + merge vs fetch only. |
+| **`grep` vs `sed` vs `awk`** | Find lines / edit text / process columns. |
+| **Interpreted vs compiled** | Run by interpreter at runtime vs translated ahead of time to machine code. |
+ 
+---
+ 
+## 23. Cheat sheet & gotchas
+ 
+### 23.1 One-glance command map
+ 
+| Task | Command |
+|------|---------|
+| Where am I / list / change | `pwd` · `ls -lah` · `cd` |
+| Create / copy / move / delete | `touch` `mkdir -p` · `cp -r` · `mv` · `rm -r` `rmdir` |
+| View files | `cat` · `less` · `head -n` · `tail -n` / `-f` |
+| Search | `grep -rin pat .` · `find . -name "*.txt"` · `which` · `whereis` |
+| Counts & sorting | `wc -l` · `sort -n` · `sort \| uniq -c` |
+| Permissions | `chmod 755 f` · `chmod u+x f` · `chown u:g f` · `chgrp g f` |
+| Users | `sudo adduser u` · `sudo usermod -aG g u` · `id` · `groups` · `sudo deluser u` |
+| Run as root | `sudo cmd` · `visudo` |
+| SSH | `ssh -i key user@host` · `ssh-keygen -t ed25519` · `scp` · `sftp` |
+| Env | `printenv` · `export V=x` · `echo $PATH` · `source ~/.bashrc` · `alias` |
+| Redirect | `>` `>>` `2>` `2>&1` `&>` `<` `<<` `\|` `tee` |
+| Text | `grep` · `sed 's/a/b/g'` · `awk -F: '{print $1}'` |
+| Git | `clone` `status` `add` `commit -m` `push` `pull` `log` `restore` |
+| Disks | `lsblk` `blkid` `fdisk -l` `parted -l` `gdisk` `mkfs` `mount` `umount` `df -h` `du -sh` |
+| Links / archives | `ln` `ln -s` `stat` · `tar -czvf` `-xzvf` `-tvf` |
+| Processes | `ps aux` `top` `pstree` `pgrep` `kill` `kill -9` `jobs` `bg` `fg` `tmux` |
+| Services | `systemctl start/stop/restart/reload/enable/disable/status` · `journalctl -u` |
+| Network | `ip a` `ip route` `ping` `curl` `wget` `nslookup` `ss -tuln` |
+ 
+### 23.2 Top exam traps [!]
+ 
+1. **`name = "x"` (spaces)** is wrong; **`name="x"`** is right.
+2. **Spaces inside `[ ]`** are mandatory: `[ "$a" -eq 1 ]`.
+3. **`>` destroys files**; use `>>` to append.
+4. **`-eq -gt -lt`** for numbers; **`== !=`** for strings; `>` inside `[ ]` redirects.
+5. **`-e`** exists (any) · **`-f`** regular file · **`-d`** directory.
+6. **`usermod -aG`** — forgetting `-a` wipes other groups.
+7. **`sed` without `g`** only replaces the **first** match per line; `sed` without `-i` doesn't change the file.
+8. **`grep "a|b"`** doesn't alternate — use **`grep -E "a|b"`**.
+9. **`awk '$1 = /x/'`** is assignment; use **`~`** for regex match.
+10. **`export PATH=/new`** (missing `:$PATH`) breaks everything.
+11. Don't put **`.`** in `PATH`; that's why you type `./script.sh`.
+12. Variables set in a normally-run script **don't survive** — use `source`.
+13. **`cd`/PATH/`export` inside `bash script.sh`** never affect your terminal.
+14. **Private key permissions** must be `600`; never share the private key.
+15. **`rmdir`** only removes empty dirs; **`rm -r`** for the rest.
+16. **To delete a file** you need `w`+`x` on the **directory**, not the file.
+17. **Linux is case-sensitive**; Windows paths use `\` and drive letters.
+18. **`git pull` before `git push`** when rejected; never `--force` casually.
+19. **`git add` ≠ `git commit` ≠ `git push`** (stage / save locally / upload).
+20. **`parted` writes immediately**; `fdisk`/`gdisk` wait for `w`.
+21. **`mkfs` erases the partition**; `mke2fs -n` is the dry run.
+22. **Edit `fstab` carefully**: back up, use **UUID**, `nofail` for removable, test with **`mount -a`** before rebooting.
+23. **`umount`** (no "n") and "target is busy" if your shell is inside.
+24. **`rm` doesn't erase data** — `shred` does (less reliable on SSD/journaled/COW).
+25. **Zombie ≠ orphan**; **`kill`=15, `kill -9`=force, STOP=19, CONT=18, Ctrl+Z=suspend**.
+26. **`enable`** ≠ **`start`**.
+27. **MBR**: 2 TB, 4 primary; **GPT**: 9.4 ZB, 128; **BIOS↔MBR, UEFI↔GPT**.
+28. **Hard links** can't cross filesystems or link directories; **symlinks** can but break.
+29. **`df`** = filesystem free space; **`du`** = size of what's in a path; **`df -i`** for inodes.
+30. **`tar` `-f` goes last** with its filename; `-c` create, `-x` extract, `-t` list, `-z` gzip.
+### 23.3 Permission quick table
+ 
+| Octal | rwx | | Octal | rwx |
+|:-----:|:---:|-|:-----:|:---:|
+| 7 | rwx | | 3 | -wx |
+| 6 | rw- | | 2 | -w- |
+| 5 | r-x | | 1 | --x |
+| 4 | r-- | | 0 | --- |
+ 
+Common: `755` dirs/scripts · `644` normal files · `600` private keys · `700` private dirs · `777` avoid.
+ 
+### 23.4 Special variables quick table
+ 
+| Var | Meaning | Var | Meaning |
+|-----|---------|-----|---------|
+| `$0` | script name | `$#` | arg count |
+| `$1…$9` | args | `$@` | all args |
+| `$?` | last exit code | `$$` | current PID |
+| `$HOME` | home dir | `$USER` | username |
+| `$PATH` | command search path | `$SHELL` | login shell |
+| `$PWD` | working dir | `$OPTARG` / `$OPTIND` | getopts arg / index |
+ 
+---
+ 
+## 24. Self-test checklist
+ 
+Tick each when you can do it **from memory**.
+ 
+**Intro / SSH**
+- [ ] Define terminal, console, shell, CLI; name the default shell on Linux / macOS / Windows
+- [ ] Write the `ssh` command with `-i`, user and host; explain every part
+- [ ] State where private/public keys live and their permissions; explain `authorized_keys` and `known_hosts`
+- [ ] Explain the 5-step SSH authentication handshake
+- [ ] Write/read an `ssh config` block (Host, HostName, User, Port, IdentityFile)
+**Files / permissions**
+- [ ] Draw the Linux directory tree and explain `/etc /home /var /dev /boot /usr /tmp /proc`
+- [ ] Compare Linux/macOS/Windows filesystem structure (root, separators, case)
+- [ ] Use `ls cp mv rm mkdir rmdir touch cat head tail less ln vim`
+- [ ] Read an `ls -l` line; convert symbolic ↔ octal; apply `chmod` (both modes)
+- [ ] Explain `rwx` on files **and** directories
+- [ ] Use `chown chgrp adduser deluser usermod groupadd sudo visudo`; read `/etc/passwd`, `/etc/shadow`, `/etc/group`
+**Environment / scripting**
+- [ ] Explain `HOME USER SHELL PATH`; modify PATH temporarily and permanently
+- [ ] Explain login vs non-login shells; `.bashrc` vs `.profile`; use aliases; `source`
+- [ ] Use `diff find file wc sort uniq whereis which`
+- [ ] Redirect stdin/stdout/stderr; use `> >> < << | tee 2>&1 /dev/null`
+- [ ] Run a script 4 ways and know the differences
+- [ ] Write scripts with variables, `read`, args, `if`/`elif`/`else`, `for`, `while`, `until`, `case`, functions, **getopts**
+- [ ] Compare `echo` vs `printf`; single vs double quotes; `$( )`
+**Regex / text**
+- [ ] Use `. ^ $ * + ? {n,m} [] [^] \| () \d \w \s`
+- [ ] Use `grep` (`-i -v -n -c -E -r -w`), `sed` (`s///g`, `d`, `-i`, `-n p`), `awk` (`$n`, `-F`, `NR`, `NF`, `~`, `!~`, sums)
+**Git**
+- [ ] Explain version control; the 4 areas; clone via SSH; add → commit → push → pull → status
+- [ ] Resolve "push rejected"; restore; log; (Final) branch/checkout/merge/`.gitignore`
+**Hardware / VMs / boot**
+- [ ] Explain CPU, RAM, motherboard (BIOS/UEFI), HDD vs SSD vs NVMe, discrete vs integrated GPU
+- [ ] Explain hypervisor; host considerations; steps to install a guest VM; why not to click the red X
+- [ ] Recite boot order: firmware → POST → bootloader → kernel → OS; explain initramfs & `switch_root`
+**Disks / filesystems**
+- [ ] MBR vs GPT table; `fdisk` vs `gdisk` vs `parted`; `gdisk` menu keys `p o n i w`
+- [ ] Default filesystems per OS; compatibility; superblock/magic numbers
+- [ ] `lsblk blkid mkfs mount umount mount -a df -h du -sh shred strings`; `/etc/fstab` 6 fields
+- [ ] Sector vs block vs inode; hard vs symbolic links; `ln`, `stat`; `tar`/`gzip` flags
+- [ ] Block vs character devices; `/dev/null /dev/zero /dev/random`
+**Processes / services**
+- [ ] Process vs application vs daemon; states R/S/T/Z + orphan; PID/PPID/USER/TTY/STAT/CMD/%CPU/%MEM/PSR
+- [ ] `ps top pstree pgrep kill kill -9 -STOP -CONT jobs bg fg Ctrl+Z &`
+- [ ] tmux: new/ls/attach/kill/detach/split/switch/close
+- [ ] `systemctl` start/stop/restart/reload/enable/disable/status; unit file; `journalctl`; init/systemd = PID 1; what the kernel manages
+**Final extras (if applicable)**
+- [ ] Compilation stages, `gcc` flags, ELF vs EXE, `ldd`, Makefile target/dependency/action
+- [ ] IPv4 vs IPv6, DNS, DHCP, NAT, ports, sockets, CIDR math, AWS security group rules, HTTP vs HTTPS & CAs
+---
+
