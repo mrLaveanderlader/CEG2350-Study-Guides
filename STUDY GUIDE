@@ -1,36 +1,7 @@
 # CEG 2350 — Complete Exam Review Guide
 Comprehensive Study Guide for Operating Systems Concepts & Design · Linux / Unix system concepts and usage
 
-## Table of Contents
- 
-1. [Exam map: what is on which exam](#0-exam-map)
-2. [Shells & the command line](#1-shells--the-command-line)
-3. [SSH & SSH keys](#2-ssh--ssh-keys)
-4. [Filesystem structure, files & directories, core commands](#3-filesystem-structure-files--directories-core-commands)
-5. [Users, groups, permissions, sudo](#4-users-groups-permissions-sudo)
-6. [Environment variables, PATH, aliases, shell config files](#5-environment-variables-path-aliases-shell-config-files)
-7. [Utility commands: diff, find, file, wc, sort, uniq, whereis, which…](#6-utility-commands)
-8. [I/O streams, redirection, pipes, quoting](#7-io-streams-redirection-pipes-quoting)
-9. [Executing scripts (4 ways)](#8-executing-scripts-four-ways)
-10. [Bash scripting](#9-bash-scripting)
-11. [Regular expressions](#10-regular-expressions)
-12. [grep, sed, awk](#11-grep-sed-awk)
-13. [Git / version control](#12-git--version-control)
-14. [Computer hardware & VMs](#13-computer-hardware--vms)
-15. [Boot process](#14-boot-process)
-16. [Disks, partitions, filesystems, mounting](#15-disks-partitions-filesystems-mounting)
-17. [Sectors, blocks, inodes, links, compression](#16-sectors-blocks-inodes-links-compression)
-18. [Process control](#17-process-control)
-19. [systemd, services, kernel](#18-systemd-services-kernel)
-20. [Final-review extras: programming, make, networking, firewalls, protocols](#19-final-review-extras)
-21. [**Filled-in command tables** (from your study doc)](#20-filled-in-command-tables)
-22. [Quiz bank with answers (Review 1 & Review 2)](#21-quiz-bank-with-answers)
-23. [Extra practice problems with solutions](#22-extra-practice-problems)
-24. [One-page cheat sheet & gotchas](#23-cheat-sheet--gotchas)
-25. [Self-test checklist](#24-self-test-checklist)
-
----
- 
+---------------------------------------------------------------------------------------------------------------------
 ## Table of Contents
  
 0. [Exam map: what is on which exam](#0-exam-map)
