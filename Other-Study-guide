@@ -1,0 +1,2427 @@
+# CEG 2350 Combined Exam Review Guide
+
+**Sources:**  
+- Primary: Week 01, 03, 07, 09, 10, 12, and 13 slide decks (every fact from the slides is retained).  
+- Supplementary: Additional practical notes covering shells, SSH options, file tools, scripting operators, link behaviors, process tools, compilation flags, networking commands, and Git files.  
+
+> **Markers:** **[!]** = a trap or easy-to-misread point. **[calc]** = a worked example computed from slide rules.  
+> **Notes additions** are integrated inline (no separate marker needed unless distinguishing a slide inconsistency).
+
+---
+
+## Table of Contents
+
+0. [Source map: which week covers what](#0-source-map-which-week-covers-what)
+1. [Operating systems, terminals, consoles and shells](#1-operating-systems-terminals-consoles-and-shells)
+2. [Command line basics, vim, names and paths](#2-command-line-basics-vim-names-and-paths)
+3. [Operating system and directory structure](#3-operating-system-and-directory-structure)
+4. [Permissions, users, groups and sudo](#4-permissions-users-groups-and-sudo)
+5. [SSH and SSH keys](#5-ssh-and-ssh-keys)
+6. [Git and GitHub](#6-git-and-github)
+7. [Everyday utility commands](#7-everyday-utility-commands)
+8. [Streams, redirection and pipes](#8-streams-redirection-and-pipes)
+9. [Bash scripting](#9-bash-scripting)
+10. [Environment, startup files, aliases and PATH](#10-environment-startup-files-aliases-and-path)
+11. [Regular expressions, grep, sed and awk](#11-regular-expressions-grep-sed-and-awk)
+12. [PC hardware](#12-pc-hardware)
+13. [The boot process, bootloaders and the kernel](#13-the-boot-process-bootloaders-and-the-kernel)
+14. [Virtual machines](#14-virtual-machines)
+15. [Disks, devices and partition tables](#15-disks-devices-and-partition-tables)
+16. [Filesystems, inodes, links and mounting](#16-filesystems-inodes-links-and-mounting)
+17. [Processes and process control](#17-processes-and-process-control)
+18. [systemd, services and logs](#18-systemd-services-and-logs)
+19. [CPU, scheduling and memory management](#19-cpu-scheduling-and-memory-management)
+20. [Programming, compiling and make](#20-programming-compiling-and-make)
+21. [Networking](#21-networking)
+22. [Firewalls and network security](#22-firewalls-and-network-security)
+23. [Application-layer protocols: SSH, HTTP, HTTPS, certificates](#23-application-layer-protocols-ssh-http-https-certificates)
+24. [Archives, compression and checksums](#24-archives-compression-and-checksums)
+25. [System management and extra topics](#25-system-management-and-extra-topics)
+26. [Practice questions with answers](#26-practice-questions-with-answers)
+27. [One-page cheat sheet + must-memorize lists](#27-one-page-cheat-sheet)
+---
+
+## 0. Source map: which week covers what
+
+| Week | Title on the slides | Sections in this guide |
+|------|--------------------|------------------------|
+| 01 | Welcome, OS overview, Linux command line, SSH keys, Git basics, permissions, users and groups | 1, 2, 3, 4, 5, 6 |
+| 03 | File manipulation, scripting, PATH and environment, regular expressions, grep, sed, awk | 7, 8, 9, 10, 11 |
+| 07 | PC hardware, the boot process, virtual machines | 12, 13, 14 |
+| 09 | Partition tables, partitions, disks, filesystems | 15, 16 |
+| 10 | Kernel, processes, services, CPU (plus git branching) | 6, 13, 17, 18, 19 |
+| 12 | Coding and compiling, makefiles | 20 |
+| 13 | Networking, firewalls, common network services (plus compression, git merge, extras) | 21 to 25 |
+
+---
+
+## 1. Operating systems, terminals, consoles and shells
+
+*Source: [W1]*
+
+### 1.1 The Big Three
+
+| OS family | Kernel | Notes |
+|-----------|--------|-------|
+| Windows | Windows NT kernel | NT, 2000, XP, Vista, 7, 8, 8.1, 10, 11 |
+| Mac | **XNU** ("X is Not Unix") | Apple TV software, iOS, iPadOS, watchOS, tvOS also use it |
+| Linux / Unix | Linux and Unix have **separate kernels** that OSes sit on top of | Ubuntu, Debian, RedHat, Gentoo, Android and so on. The named OSes are **distributions** |
+
+### 1.2 Terminal vs console vs shell vs command line
+
+| Term | Meaning | Examples |
+|------|---------|----------|
+| **Terminal** | A program that provides a user interface to interact with a system through text input and output | GNOME Terminal, macOS Terminal, Windows Terminal |
+| **Console** | A physical or virtual device for interacting with the system, often combining text input and output | Command Prompt (cmd.exe), PowerShell, Linux virtual terminals (TTYs) |
+| **Shell** | A **command interpreter** program that lets users interact with the OS, executing commands and scripts | Bash, PowerShell, Zsh, Csh, Ksh, sh, cmd.exe |
+| **Command line** | The interface where users type commands to perform tasks | Running commands in Command Prompt, PowerShell, or a Unix shell |
+
+**Common shells by OS:**
+- **Windows**: PowerShell, cmd (cmd.exe)
+- **Linux / macOS**: bash, sh, zsh (also ksh, tcsh, dash)
+
+- Shells are programs with programming languages of their own (also called the command interpreter). Linux usually uses **bash** = **B**ourne **A**gain **SH**ell, an enhanced version of the original Unix shell `sh` written by Steve Bourne.
+- **Terminal emulator** [W3]: a program that opens a window and lets you interact with the shell (gnome-terminal, konsole, xterm, rxvt, and others). WSL2 is a terminal emulator using a bash shell. CMD is a shell (built for MS-DOS). PowerShell is a shell (Windows 7 onward).
+- A shell takes commands from the keyboard and gives them to the OS to perform.
+
+### 1.3 Remote connections
+
+| | SSH (Secure Shell) | RDP (Remote Desktop Protocol) |
+|--|--------------------|-------------------------------|
+| What | Cryptographic network protocol for operating network services securely over an unsecured network | Proprietary Microsoft protocol giving a **graphical** interface to another computer |
+| Typical use | Remote command line, login, remote command execution | RDP client connects to a computer running RDP server software |
+| Idea | Secure communication between shells | Remote desktop |
+
+### 1.4 The Shell Commandments and prompt reading
+
+- Always **read your output** after running a command. No output usually means it worked. Was it what you wanted?
+- When asking for help, give **the command AND the output** (plus any odd steps).
+- Commands do one of three things: succeed quietly, succeed and ask for more, or **error with a message**. Read errors carefully: 9 times out of 10 they tell you why it failed.
+
+**Reading a prompt:** `name@system:~/folder$`
+
+| Part | Meaning |
+|------|---------|
+| `name@` | Who you are signed in as |
+| `@system` | Name of the system |
+| `~/folder` | The folder you are in (sometimes) |
+| `$` vs `#` | User mode: `$` normal user, `#` root |
+
+### 1.5 Built-ins vs programs
+
+- `help` lists the built-in shell commands. `man` is the manual pages for everything not in `help`. In PowerShell, `man` = `help`.
+- Of the two, **remember `man`**. `help` is for when the computer "flips its lid" and only the kernel loads.
+
+---
+
+## 2. Command line basics, vim, names and paths
+
+*Source: [W1], with [W3] where tagged*
+
+### 2.1 Basic Linux commands
+
+| Command | Purpose | Common options / notes |
+|---------|---------|------------------------|
+| `man` | Manual pages for a command | |
+| `history` | List of all commands typed into the terminal | |
+| `vim` | Text editor (works with no mouse) | Also `nano`, `emacs` |
+| `ls` | List files | `-l` long, `-a` all (incl. hidden), `-h` human-readable |
+| `pwd` | Print the current directory path | |
+| `cd` | Change directories | `cd ..`, `cd /`, `cd ~` |
+| `cat` | Read / concatenate a file | |
+| `clear` | Clear the screen | |
+| `cp` | Copy | `-r` recursive |
+| `mkdir` | Create directory | `-p` create parents |
+| `rmdir` | Remove empty directory | Fails if not empty |
+| `mv` | Move or rename | |
+| `rm` | Remove files/directories | `-r` recursive, `-f` force |
+| `touch` | Create empty file / update timestamp | |
+| `head` | Beginning of file | Default 10 lines |
+| `tail` | End of file | Default 10 lines; `-f` follow |
+| `less` | Scroll through a file | Preferred over `more` |
+| `more` | Page through a file | |
+| `file` | Determine file type by content (not name) | |
+| Ctrl + C | "Did something you don't like?" Cancel | |
+
+**Flags and parameters:** `ls -lah` means `-l` long list, `-a` all (including hidden), `-h` human readable. Find the flags for a command with `man`.
+
+In Unix-like systems, **everything is a file** (regular files, directories, devices, sockets, pipes). Directories are special files that map names → inodes.
+
+### 2.2 Windows commands (as shown on the slides)
+
+| Windows | Purpose |
+|---------|---------|
+| `help` | Prints guides when paired with a command |
+| `cd` | Change directory |
+| `dir` | List a directory |
+| `notepad filename` | Edit a file (or download vim or nano for Windows) |
+
+### 2.3 vim basics
+
+| Keys | Action |
+|------|--------|
+| `vim filename` | Open file in vim |
+| `Esc` | Lets you give vim commands |
+| `i` | Insert mode (you can edit; arrow keys move around) |
+| `Esc` then `:w` | Save changes |
+| `Esc` then `:q` | Quit |
+| `Esc` then `:wq` (or `:x`) | Save and exit |
+| `Esc` then `:q!` | Emergency exit, **no changes saved** ("Did I type something wrong in this config file?") |
+
+`vimtutor` is a built-in tutorial.
+
+### 2.4 Names, extensions, hidden files
+
+- Some programs (especially Windows) use the **extension** to pick the default program that opens a file type.
+- In Linux, extensions matter for consistency and universal understanding, but Linux does **not** rely on extensions the way Windows often does. An executable can have **no extension** at all.
+- Extensions are mainly for humans and applications to hint at content type.
+- The `file` command determines type by content, not by name.
+- **Naming conventions:** avoid spaces and strange special characters. `My School Folder` vs `"My School Folder"` (it must be quoted). For users/groups: usually lowercase, no spaces, limited special characters, start with a letter.
+- **Hidden files** start with a dot. Run-control files in shells (per-user environment configuration) are hidden: `.bashrc`, `.vimrc`.
+
+### 2.5 Wildcards, dots, and paths
+
+| Symbol | Meaning |
+|--------|---------|
+| `*` | A **wildcard** pattern matcher. `/etc/*-release` matches anything ending in `-release` in `/etc/` |
+| `.` | "This directory right here". `git add .` adds anything in this directory |
+| `..` | "The directory before" (the parent) |
+
+- Every directory has a parent. The **top-level directory is its own parent**. In `ls -lah` you see two dot entries: `.` is itself and `..` is its parent.
+- A directory keeps the association between **names and locations of contents** (file names and their inodes).
+
+| Path type | Meaning | Examples |
+|-----------|---------|----------|
+| **Relative** | Relative to where you are (can still contain folders) | `class-examples/my_file.txt`, `../mydir/text.txt` |
+| **Absolute** | Full directory path, no shortcuts | `/home/ubuntu/class-examples/my_file.txt`, `C:\Users\kduncan\Documents\data\my_file.txt` |
+
+### 2.6 Creating and managing files and directories
+
+| Task | Commands |
+|------|----------|
+| Folders | `mkdir`, `rmdir`, `ls` |
+| Files | `cat`, `vim` / `nano`, `touch`, `rm`, `head` / `tail`, `less` / `more` |
+| Move / rename | `mv` |
+| Copy | `cp` |
+
+**Exercise from the slides:** make `demo`, `cd demo`, create two files (one with a list of favorites), move the list to your home directory, make it hidden (rename with a leading dot), delete the demo folder. Needs `mv` and `rm`; exit vim with `Esc` then `:wq`.
+
+### 2.7 Windows vs Linux equivalents the slides ask you to compare
+
+The slide "Compare, in Windows how would we..." asks for: write commands, create a new file, create a new folder, move a file, delete a folder. (The slide gives no answers; the Windows commands listed in 2.2 and the PowerShell aliases in section 10.2 are the related material.)
+
+---
+
+## 3. Operating system and directory structure
+
+*Source: [W1]*
+
+- Think of a **tree**. Windows: tree base = `C:\`. Linux / Mac: tree base = `/`.
+- Branches from the root organize the OS. `C:\Windows` holds most of the Windows OS. Linux branches its OS: processes have logs in `/var/log`, applications are installed under `/lib`, for example.
+- The slides show comparison diagrams for Windows vs Linux vs Mac folder purposes (image/link slides, no text to summarize).
+
+---
+
+## 4. Permissions, users, groups and sudo
+
+*Source: [W1]*
+
+### 4.1 Reading Linux permissions
+
+Run `ls -lah`. The permission block has **four chunks**:
+
+```
+ d  rwx  r-x  r--     owner  group
+ |  |    |    |
+ |  |    |    +-- other (3 spots)
+ |  |    +------- group (3 spots)
+ |  +------------ user / owner (3 spots)
+ +--------------- type: d = directory, - = regular file
+```
+
+- Each of the three spots is read `r`, write `w`, execute `x` (or `-` if not set).
+- After the permission block, `ls` shows **who owns the file** and **which group** it belongs to.
+- Types of first character (from the device slides [W9]): `d` directory, `-` regular file, `b` block device, `c` character device, `p` pipe, `s` socket.
+- Mac permissions are the **same as Linux**. Windows uses **NTFS permissions** and file/folder attributes (shown as images).
+
+### 4.2 Numeric (octal) permissions
+
+R = read = **4**, W = write = **2**, X = execute = **1**. Add them for each tier (owner, group, other).
+
+| Digit | Permission |
+|:-----:|------------|
+| 0 | none (no rwx) |
+| 1 | execute |
+| 2 | write |
+| 3 | write + execute |
+| 4 | read |
+| 5 | read + execute |
+| 6 | read + write |
+| 7 | read + write + execute |
+
+`chmod 600 key_name.pem` reads as 6 0 0: owner can read and write; group gets nothing; others get nothing.
+
+### 4.3 chmod
+
+- `chmod` = change file mode. Use numbers (`chmod 600 file`) **or** symbolic form: `u` (user), `g` (group), `o` (other), then `+` to add or `-` to remove, then `r`, `w`, `x`.
+- Example: `chmod go-rw file` removes read and write from group and other.
+
+### 4.4 Users and groups: commands
+
+| Command | Purpose |
+|---------|---------|
+| `adduser new_username` | Creates the user, asks for a password, **creates their home directory** (the "good" one: asks for all info) |
+| `useradd username` | The "bad" one: all user info is an option you must remember to add |
+| `deluser` | Delete a user |
+| `chown username file_or_folder` | Change the **owner** (or `chown user:group file` to change both) |
+| `addgroup new_groupname` | Create a group. `/etc/group` is where you add members to groups |
+| `chgrp groupname file_or_folder` | Change the **group** of a file or folder |
+| `usermod` | Listed among commands so far [W3] |
+
+Adding a user means editing system account files, so you need elevated permissions (`#` prompt or `sudo`). Groups share access among multiple users. Naming rules for users/groups: usually lowercase, no spaces, limited special characters, start with a letter.
+
+### 4.5 Who are you?
+
+| Command | Output |
+|---------|--------|
+| `whoami` | The username you are currently using (`sudo whoami` shows root) |
+| `id` | All groups you are a member of (`id userName` for another user) |
+| `group` (as written on the slide) | Groups you are a member of |
+| `getent group groupName` | Members of a given group |
+
+### 4.6 Passwords and PAM
+
+- **PAM = Pluggable Authentication Module.** Linux uses PAM by default; you can add other types (LDAP, Active Directory, and so on).
+- `/etc/passwd`: if the account was made locally there is a listing here; it can set whether the user can log in.
+- `/etc/shadow`: **passwords are not stored as plain text**.
+- `/etc/groups` (as written; the file is `/etc/group` in the commands above) is also where you add users to the **sudo** group.
+
+### 4.7 sudo and root
+
+- `sudo su` runs programs as the root user. Shell **built-ins like `cd`** need workarounds: `su root` or `sudo -s`, then run your command.
+- The **ubuntu account has passwordless sudo**.
+- `/etc/sudoers`: where sudo configuration goes. By username or group, you define which commands they may run as sudo.
+- `sudo su username` vs `su username`: `su username` prompts for **that user's** password. Pay attention to where you are with `pwd`.
+
+---
+
+## 5. SSH and SSH keys
+
+*Source: [W1], plus [W13] where tagged*
+
+### 5.1 What SSH is
+
+- SSH = **Secure SHell**: a command interface / protocol for secure remote connections; a tunnel between you and the remote system.
+- Can use **keys** for authentication. The **AWS instance only allows key-based authentication**. Password-authenticated SSH exists, but key files are more secure.
+- **Authentication flow**: The server uses the public key to verify that the client possesses the matching private key.
+- **Command structure**: `ssh [options] user@host`
+
+**Common options:**
+- `-i identity_file` — specify private key
+- `-p port` — connect to a non-standard port
+- `-v` / `-vv` / `-vvv` — verbose output (debugging)
+- `-A` — agent forwarding
+- `-L` / `-R` — local/remote port forwarding
+
+### 5.2 Key pairs
+
+- Keys come in **pairs**: public and private.
+- **Public key = the lock** on the remote system. **Private key = opens the lock.** Private keys stay with you on your local system. Protect them. Never share the private key.
+- Usually stored in a hidden folder `.ssh`.
+- Typical private key locations: `~/.ssh/id_ed25519`, `~/.ssh/id_rsa`, `~/.ssh/id_ecdsa`.
+- For GitHub: create a key pair on **each system** you want to hook to GitHub, then give GitHub the **public** key. Git finds the private key (if you left defaults alone) and checks with GitHub, because git uses the SSH protocol and agent, which have default search flows. [W1]
+- Generate with `ssh-keygen`.
+
+### 5.3 Private key permissions
+
+- Private keys must be private to you: `chmod 600 my_key_filename` (or `400`). 6 = owner read and write; 0 = no group access; 0 = no other access.
+- Directory permissions are also critical: `~/.ssh` should be `700`.
+- On the server, `authorized_keys` should be `600`.
+
+### 5.4 The ssh command
+
+```
+ssh -i my_key_file_name ubuntu@AWS_IP
+```
+
+| Part | Meaning |
+|------|---------|
+| `ssh` | Attempts to start a secure shell with the details after it |
+| `-i` | **Identity file** flag. A path to your private key follows |
+| `my_key_filename` | Your private key (can include a path) |
+| `ubuntu` | The default (and only) user on the AWS instance |
+| `AWS_IP` | The **public** IP address of your AWS instance |
+
+### 5.5 SSH files and setup [W13]
+
+| Side | File / item | Purpose |
+|------|-------------|---------|
+| Client | `~/.ssh` and `ssh-keygen` | Creates the key pair |
+| Client | `config` | List of configurations to connect to systems (hosts, keys, options) |
+| Client | `known_hosts` | Unique key from a server, passed on **first connection** (records of server host keys you have accepted) |
+| Server | SSH server installed and listening | Required |
+| Server | `~/.ssh/authorized_keys` | List of **public keys** for users who can log in as that user (one key per line) |
+| Server | `/etc/ssh/sshd_config` | Includes allowing root (**discouraged**), allowing password auth (**discouraged**), and more |
+
+SSH is port **22**. What SSH provides: remote command execution, shell access (`ssh to_server`), file transfer (`sftp`, `scp`), port forwarding, network proxy services, VPN tunneling. A "Host Key Change" warning slide is shown (image only). See section 23 for SFTP, SCP, and SSH vs TLS.
+
+---
+
+## 6. Git and GitHub
+
+*Source: [W1], [W7], [W10], [W13]*
+
+### 6.1 Concepts
+
+- **Git** is version management software (a program/command). **GitHub** is a server / host of repositories. Commits are **save points**; each has a message about what changed.
+- All commits must be signed/authored for future blaming (`git blame`):
+  - `git config --global user.name "John Doe"`
+  - `git config --global user.email johndoe@example.com`
+- Clone with **SSH** if you have a key pair set up with GitHub. If you cloned with **HTTPS** you must authenticate (username and password) on every push/pull. Fix by changing the remote URL, or delete the clone and clone again with SSH. [W1]
+- Cloning with SSH authentication example: `git clone git@github.com:username/repo.git` (requires public key registered with the host).
+- **`.gitignore`**: patterns of files/directories that Git should ignore (build artifacts, secrets, OS files, etc.).
+
+### 6.2 Basic commands
+
+| Command | What it does |
+|---------|--------------|
+| `git clone URL` | Downloads a local copy; sets up the connection back to GitHub |
+| `git add files/folders` | Adds files to be tracked (if new) |
+| `git commit` | Checkpoint. You write a note of what changed. **Only the changes** of files are captured |
+| `git commit -a` | Commit all changes for files already added for tracking |
+| `git commit -m "message"` | Message on the command line (instead of opening an editor) |
+| `git push` | Pushes commits to GitHub (remote) |
+| `git pull` | Pulls remote content to local. Use when changes exist on remote but not local |
+| `git status` | What is up locally |
+| `git remote -v` | Where local has connections to (note fetch and push) |
+| `git log --oneline --decorate --graph --all` | Graph view of commits (useful with merges) |
+
+**Terms:** **Remote** = the host (GitHub). **Local** = your cloned copy. **Clone** = a snapshot of a repository you can edit and add to. Commits can be made just on local; `push` and `pull` are the ways to talk to the remote.
+
+**Picture-perfect example [W7]:** to get a screenshot into a repo on AWS: upload the file on GitHub's website, then `git pull` locally, then link it in markdown with `![description](relative path)`. `sftp` is also valid.
+
+### 6.3 Branching [W10]
+
+- When a repo is created, so is the **main / master** branch. `git init repo_name.git` creates one manually.
+- Each commit is a snapshot of content changed. **HEAD** is a pointer to where you are, usually the latest commit.
+
+| Command | Action |
+|---------|--------|
+| `git branch testing` | Creates a new branch based on where you are |
+| `git checkout testing` | Switches HEAD to that branch (then add and commit) |
+| `git checkout master` | Moves HEAD back; working directory returns to the state before the branch diverged |
+| `git merge testing` | If no conflicts, creates a commit that merges the branches; you can then delete the branch |
+| `git push --set-upstream origin testing` | Tells the remote about a locally created branch; afterwards you can push to it |
+
+**When to branch:** developing a new feature, patching a bug, testing rabbit holes, all without affecting main.
+
+### 6.4 Pulling and merge conflicts [W13]
+
+- `git pull` queries the remote for changes not on local: it **fetches** the changes, then attempts to **merge** them. If successful, no conflicts.
+- A conflict happens when **branches have changes in the same file** (remote/local, or merging two branches). Git highlights problem areas in the file(s) with **conflict markers** and removes the file(s) from tracking while the fix is in progress.
+- Resolve by editing, then:
+  1. `git add file[s]` (marks as resolved)
+  2. `git commit -a -m "resolved conflicts in file[s]"`
+  3. `git push`
+- `git mergetool` opens an interface to resolve conflicts.
+
+**Merge conflict story:** two developers clone at the same moment. Developer 1 edits a file, commits, and pushes. Developer 2 edits the same file, commits, and tries to push, but their local repo is out of date. They run `git pull`, which tries to merge, and a conflict appears. Developer 2 resolves it, adds the file, commits, and pushes.
+
+### 6.5 How git stores data [W1 links only]
+
+The last slide of Week 1 has links on the anatomy of a commit (a demo piping text to `openssl sha1`) and how git stores data. The slide has no summary text, so only the demo command is noted: `echo -n "thoughtram" | openssl sha1`.
+
+---
+
+## 7. Everyday utility commands
+
+*Source: [W3]*
+
+### 7.1 Commands covered so far (slide list)
+
+`man ls cat vim history cd pwd touch rm mkdir rmdir cp mv chmod chown chgrp adduser addgroup usermod git clone git add git commit git push git pull ssh` plus `* vs . vs ..` and `sudo`.
+
+### 7.2 Package manager (apt)
+
+| Command | Purpose |
+|---------|---------|
+| `apt` | The package manager; has a list of all official package repositories |
+| `sudo apt update` | Updates the **list** of available packages |
+| `sudo apt upgrade` | Upgrades all packages that have new versions |
+| `sudo apt install package_name` | Installs the package (if it is in the repositories) |
+
+[W13] adds: `apt list --upgradable` shows what can be updated; `apt --only-upgrade install package_name` upgrades one package. An example from [W3]: `sudo apt install python3` (apt holds software verified through official channels).
+
+### 7.3 Finding out about things
+
+| Command | What it does |
+|---------|--------------|
+| `type what_is_this` | Displays the **type** of a command, alias, and so on. Does **not** work on files and folders |
+| `apropos thing_you_want_to_do` | Keyword search of command definitions (a memory jogger). Try `edit`, `directory`, `make` |
+| `locate filename` | Uses a **database** of files, so it is not always up to date |
+| `find [where] [expression] [-options] [what]` | Searches live. By name: `find ~ -name sample.txt`. Also by size, type, permission: `find ~ -perm 664` |
+| `which` / `whereis program` | Where a program lives (Linux). Windows: `where.exe` |
+
+**Hunting down a program** is useful for seeing which version of a command you are running (for example Python versions, an accidental override of a command, or compiler locations).
+
+### 7.4 Controlling how you view output
+
+| Command | Behavior |
+|---------|----------|
+| `less file` | Parse with arrow keys |
+| `more file` | Line by line (Enter) or page by page (space bar) |
+| `head file` | First **10** lines |
+| `tail file` | Last **10** lines |
+| `tail -f file` | See changes as they are being written |
+| `cat file` | See the whole file |
+
+### 7.5 Processing text
+
+| Command | Purpose |
+|---------|---------|
+| `sort filename` | Sort lines |
+| `uniq filename` | Remove adjacent duplicate lines (so you usually `sort` first: `sort filename \| uniq`) |
+| `diff file1 file2` | Compare two files (other tools in `diffutils`) |
+| `wc filename` | Count lines, words, bytes |
+
+### 7.6 Printing: echo vs printf
+
+- Both print to stdout.
+- `echo` puts a **newline at the end** automatically.
+- `printf` requires the newline to be written (the `\n` you know).
+
+### 7.7 Downloading
+
+`wget URL`. Example: `wget https://raw.githubusercontent.com/pattonsgirl/CEG2350/main/data/chatgroc1.txt`. The word **raw** in the URL is important when downloading just data. `curl hostname` and `wget hostname` also fetch web content [W13].
+
+### 7.8 Fun commands on the slides
+
+`cmatrix` (install with `sudo apt install cmatrix`, run locally), `telnet telehack.com` then `starwars`, `curl wttr.in` (forecast), `fortune | cowsay` (may need installing).
+
+---
+
+## 8. Streams, redirection and pipes
+
+*Source: [W3]*
+
+### 8.1 Standard streams (file descriptors)
+
+| Number | Name | Think |
+|:------:|------|-------|
+| 0 | **stdin** | Typing on the keyboard |
+| 1 | **stdout** | Stuff showing on the screen |
+| 2 | **stderr** | Bad commands / bad command input |
+| 3 and up | any process can use them | No default input or output |
+
+### 8.2 Redirecting output
+
+| Syntax | Effect |
+|--------|--------|
+| `command > file` | stdout to file (overwrites) |
+| `command 2> file` | stderr to file |
+| `command 2>&1` | stderr to wherever stdout goes |
+| `command > file 2>&1` | **stdout and stderr both** to the file |
+| `command &> file` | stdout and stderr both to the file (shorthand) |
+| `command 2>&1 > file` | stderr to stdout, **and** stdout to a file **[!]** (order matters, see below) |
+| `command >> file` | **Append** stdout |
+| `command 2>> file` | Append stderr |
+| `command >> file 2>&1` or `command &>> file` | Append both |
+
+**[!] Order matters:** `> file 2>&1` sends both to the file. In `2>&1 > file`, stderr is pointed at where stdout is *at that moment* (the screen) before stdout is moved to the file, so errors still show on the screen. (The slide words this loosely as "sends error output to standard input".)
+
+### 8.3 Redirecting input
+
+| Syntax | Meaning |
+|--------|---------|
+| `command < input` | Feed a command input from `<input>` |
+| `command << input` | A **here-document** (heredoc): feeds a list defined by a delimiter |
+| `command <<< input` | A **here-string**: feeds a command with `<input>` |
+
+### 8.4 Examples from the slides
+
+```
+echo "all this text" > newfile        # write text to a new file
+cat > filename                        # type text, Ctrl + D when done
+cat < filename                        # contents of filename passed to cat
+cat filename                          # filename passed to cat; cat opens it itself
+cd unrealfolder 2> errors             # save the error message
+```
+
+### 8.5 Pipes
+
+- A pipeline `|` lets two or more processes be combined or run concurrently. The **output of the first is the input of the next**.
+- `Command1 | Command2`. Useful: `history | grep ssh`. Others: `cat filename | less`, `sort filename | uniq`. You can keep chaining.
+
+### 8.6 tee
+
+`tee` reads standard input and copies it to **both stdout and one or more files**, so data continues down the pipeline.
+
+```
+df -h | tee disk_usage.txt
+ls /usr/bin | tee ls.txt | grep zip     # save full listing, then filter
+```
+
+### 8.7 Named pipes [W10]
+
+- Unlike regular pipes (`history | grep ssh`), **named pipes have a presence in the filesystem**. `mkfifo mypipe` makes a **FIFO** special file (first in, first out).
+- Fill: `echo "Can you read this?" > mypipe` (it stays active until emptied). Drain: `cat mypipe`. Monitor: `tail -f mypipe`.
+
+---
+
+## 9. Bash scripting
+
+*Source: [W3], with [W10] where tagged*
+
+### 9.1 What a script is
+
+A script is a program. Bash, cmd.exe, PowerShell are scripting languages. **No compiling, no separate executable.**
+
+### 9.2 Four ways to run a script
+
+| # | Method | Notes |
+|---|--------|-------|
+| 1 | `source script.sh` | Runs in your **current** shell |
+| 2 | `. script.sh` | Same as `source` (a dot, then a space) |
+| 3 | `bash script.sh` | Specifies the interpreter |
+| 4 | `#!/bin/bash` at the top, `chmod` to make it executable, then `./script.sh` | Uses the shebang and execute permission |
+
+[W3 slides also] run **by name from any location** by putting the folder on `PATH` (section 10.4).
+
+**Source vs execute [W10]:** when you **source**, the commands run in your current shell, so environment changes **stay** in it. When you **execute** (`./`, by name via PATH, or `bash name`), a **new shell** runs the commands, and any environment changes are **lost** when it closes.
+
+### 9.3 Shebang
+
+- `#!` (hash plus exclamation mark) as the **first two bytes** of an executable file is interpreted by the `execve(2)` system call. Format: `#! interpreter [optional-arg]`. A space after `#!` is optional.
+
+| Shebang | Runs the file with |
+|---------|--------------------|
+| `#!/bin/sh` | Bourne shell or compatible, assumed in `/bin` |
+| `#!/bin/bash` | Bash |
+| `#!/usr/bin/pwsh` | PowerShell |
+| `#!/usr/bin/env python3` | A Python interpreter, found by `env` searching PATH |
+
+### 9.4 Variables
+
+- `VARIABLE_NAME=VALUE` (no spaces around `=`). Use with `$VARIABLE_NAME`. Example: `sayhi="Hello there friend!"`.
+- Avoid using an existing environment variable name (check `env` or `printenv`). All-caps names are usually global/environment variables.
+- A variable is **not** an alias.
+
+### 9.5 Conditionals
+
+- `if` uses `[ ]` which is bound to the `test` command (`man [` or `man test`). The course uses `[[ ]]` ("test 2.0"), which has extra tools including **regex pattern matching**.
+
+```
+if [[ condition ]]; then
+    stuff
+elif [[ condition ]]; then
+    stuff
+else
+    stuff
+fi
+```
+
+- Regex test: `[[ STRING =~ REGEX ]]`.
+
+**Common test operators:**
+
+| Test      | Meaning                |
+|-----------|------------------------|
+| `-eq`     | equal (numbers)        |
+| `-ne`     | not equal              |
+| `-gt`     | greater than           |
+| `-lt`     | less than              |
+| `-ge`     | ≥                      |
+| `-le`     | ≤                      |
+| `=` / `!=`| string equal / not     |
+| `-f file` | regular file           |
+| `-d dir`  | directory              |
+| `-e path` | exists                 |
+| `-z str`  | string is empty        |
+| `-n str`  | string is not empty    |
+
+**case statement example:**
+```bash
+case "$1" in
+    add)    echo "Adding" ;;
+    remove) echo "Removing" ;;
+    view)   echo "Viewing" ;;
+    *)      echo "Invalid argument" ;;
+esac
+```
+
+### 9.6 Reading input
+
+`read variablename` stores input in the variable (prompt the user first). `read -s` hides input (silent). `read -p "Enter name: " name` prompts inline.
+
+### 9.7 Arguments
+
+For `my_script.sh hello.txt world.txt`:
+
+| Variable | Meaning |
+|----------|---------|
+| `$0` | The script name |
+| `$1`, `$2`, ... | First, second, ... argument |
+| `$#` | **How many** arguments |
+| `$@` | The **list** of all arguments |
+| `$*` | Also all arguments (slightly different quoting behavior) |
+
+`shift` exercise [W3]: loop to print each argument by only referring to `$1` (shift moves the arguments down).
+
+### 9.8 Loops
+
+```
+# for over a list
+for element in Hydrogen Helium Lithium Beryllium
+do
+    echo "Element: $element"
+done
+
+# for with a numeric range {START..END..INCREMENT}, e.g. {0..100..5}
+
+# C-style for
+for ((i = 0 ; i <= 1000 ; i++)); do
+    echo "Counter: $i"
+done
+
+# while
+i=0
+while [ $i -le 2 ]
+do
+    echo Number: $i
+    ((i++))
+done
+
+# read a file line by line (input redirection!)
+file=/etc/passwd
+while IFS= read -r line; do
+    echo $line
+done < "$file"
+```
+
+### 9.9 Functions
+
+```
+hello_world () {
+    echo 'hello, world'
+}
+hello_world
+```
+
+Calculator exercise: a script with four functions (add, subtract, multiply, divide), run as `mycalc add 4 5`.
+
+### 9.10 Quotes and command substitution
+
+| Syntax | Behavior |
+|--------|----------|
+| `"double quotes"` | Preserve the literal value of all characters **except** `$`, `` ` ``, `\`, and (with history expansion) `!`. So variables **expand**. `printf "My variable output is $var"` |
+| `'single quotes'` | Preserve the literal value of **every** character. `echo '$test'` prints `$test`. A single quote cannot occur inside single quotes |
+| `` `cmd` `` (backticks) | **Command substitution**: `` file_count=`ls \| wc -l` `` |
+| `$(cmd)` | The **better way**: `echo "There are $(ls \| wc -l) files in this directory"` |
+
+### 9.11 getopts
+
+- "If a switch statement and a while loop had a monster baby." It is how you build something like `ls -l -a -h`.
+- The class demo rewrote a file-creating script (`createfiles.sh`) to use getopts instead of if / elif / else. Version 2 let the user pass: how many files, type of mistake (spaces or spelling), directory, and a help flag for usage.
+- Step-by-step questions on the slides: check whether `h` (print usage) was passed, else print "bad flag"; what is stored in **`$OPTARG`** (the argument value for a flag) and **`$OPTIND`** (the index of the next argument to process); why a **while** loop (it loops over each option); what **cases** are (a `case` statement handles each flag).
+- Another exercise: a script named `mv` where `-h` prints help, `-d` renames (source then destination), and no flags runs `sl` by default.
+
+### 9.12 Other script notes
+
+- Checking for the root user is a common script check (link only on the slide).
+- Bash math: the slide is a link only; `((i++))` appears in the while-loop example above.
+- Exercises on the slides: print "Hello World!"; echo a phrase back to the user; check if a file exists, print it if so, else create it; get a filename as an argument and check it exists; script that checks whether a file ends in `.md` (print contents if so, else print "File does not have correct extension"); calculator with functions.
+
+---
+
+## 10. Environment, startup files, aliases and PATH
+
+*Source: [W3]*
+
+### 10.1 .profile vs .bashrc
+
+| File | Holds |
+|------|-------|
+| `~/.bashrc` | Specific to **bash**: aliases, colorings, things specific to the bash shell (interactive non-login shells) |
+| `~/.profile` | Applies to the **whole session**: programs to start at login, **environment variable definitions** |
+| `~/.bash_profile` | Also used for login environment setup |
+| `~/.zshrc` | For zsh (common on macOS) |
+
+### 10.2 Aliases
+
+- For long commands or commands with flags you use often.
+- Temporary: `alias list='ls -lah'` (gone after the terminal closes, or use `unalias`). `alias` alone lists them.
+- Permanent: **WSL2 / Linux:** add to `.bashrc`. **Moba + CygUtils:** `.bash_profile`. **Mac:** `.zshrc`. Then `source .bashrc`.
+- PowerShell: `alias` lists commands aliased to their real **cmdlets** (like compiled, all-in-one, unchanging binaries). That is how `cd`, `ls` work there.
+
+### 10.3 Environment variable commands
+
+| Command | Shows |
+|---------|-------|
+| `env` / `printenv` | All environment variables (`printenv VAR_NAME` for one) |
+| `echo $PATH` | The value of one |
+| `set \| less` | All set variables for the environment and shell, plus shell functions |
+| `alias` | All aliases |
+
+The "Common Env Vars" slide is a heading only (no text); PATH is the one covered in detail (10.4).
+
+### 10.4 PATH
+
+- **PATH** = the list of folders that hold executables. This is how the OS knows where to find things.
+- The executables can be **binaries** (Linux is written in C), **cmdlets** for PowerShell, or **scripts** (specify the interpreter in the script).
+- View: Windows System Properties, Advanced tab, Environment Variables. Linux: `env`, `printenv PATH`, `echo $PATH`.
+- Windows: **System variables** exist for anyone on the system (account agnostic). **User variables** exist just for your user.
+- **Modify:** `export` modifies environment variables (Linux). Set it on every login by adding it to `.profile`. Use `echo` to check the format before making it permanent.
+- **PATH mess-ups:** it is okay. Disconnect and reconnect via SSH: the `export` (before you add it to `.profile`) is **temporary** for the shell you are in.
+- **Exercise:** make a `demos` directory; create an executable script `korrok` that echoes "You found me!"; add `demos` to PATH.
+
+### 10.5 Absolute vs relative paths
+
+See section 2.5. Relative example `../mydir/text.txt`; absolute `/home/ubuntu/class-examples/my_file.txt`.
+
+### 10.6 Hunting down a program
+
+| OS | Command |
+|----|---------|
+| Windows (cmd and PowerShell) | `where.exe program_or_command` |
+| Linux | `which program_or_command` and `whereis program_or_command` |
+
+---
+
+## 11. Regular expressions, grep, sed and awk
+
+*Source: [W3]*
+
+### 11.1 What regex is
+
+- A string is a series (array) of characters. A regular expression is a "code" for matching a pattern in text. Commonly used with `sed` or `grep`.
+- Useful any time you query string-based data: analyzing command output, parsing user input, examining server or program logs, handling consistent text files (like CSV), reading configuration files, searching and refactoring code.
+- Practice: regexone.com lessons, regex101.com, regex crosswords, regex golf.
+- In bash conditions: `[[ STRING =~ REGEX ]]`.
+
+**Common regex symbols:**
+
+| Symbol   | Meaning                  |
+|----------|--------------------------|
+| `^`      | beginning of line        |
+| `$`      | end of line              |
+| `.`      | any single character     |
+| `*`      | zero or more of previous |
+| `+`      | one or more              |
+| `?`      | zero or one              |
+| `[abc]`  | character class           |
+| `[0-9]`  | digit                    |
+| `[^abc]` | negated class            |
+| `\|`     | alternation (extended)   |
+| `()`     | grouping (extended)      |
+
+### 11.2 grep
+
+- `grep [Options] 'pattern' file_name`: searches the named files (or standard input if none, or `-` as a name) for **lines containing a match**. By default it **prints the matching lines**.
+- `-E` boosts regular expressions (enables `{}`, `+`, and so on). **If it isn't working, try `-E`.**
+- `-P` enables regex shorthand like `\d` `\w` (the slide calls these POSIX regular expressions).
+- `/usr/share/dict/words` is a dictionary file (installed by a `wamerican` package; the slide's text spells it `wamercian`).
+
+**In-class examples:**
+
+| Goal | Command |
+|------|---------|
+| Words that end with "ode" | `cat /usr/share/dict/words \| grep "ode"` |
+| Only words with 5 letters | `cat /usr/share/dict/words \| grep -E "^\w{5}$"` (leaving off the start or end anchor was also explored) |
+| Words with two e's repeating | `cat /usr/share/dict/words \| grep -E "[e]{2,}"` |
+
+**Demo email list** (in `emails.txt`): carry@yahoo.com, smith.22@wright.edu, john.smith@wrightedu, griffin@gmail.com, kathy.sue@wright.edu, roger.44@gmail.com, ben55@gmail.com, s0cc3r@aol.com, oscar.wilde@wright.edu, oscar.wilde@gmail.com, oscar.wilde@yahoo.com. **[!]** `john.smith@wrightedu` has no dot before `edu` (a deliberately bad address).
+
+### 11.3 sed
+
+- **S**tream **ed**itor. Can search, find and replace, insert, or delete. Most common use: **substitution**. Edits files without opening them. Supports regular expressions.
+- `sed 's/unix/linux/g' geekfile.txt`: `s` = substitute (the slide says "search"), `unix` = search phrase, `linux` = replacement, `g` = **global** (all instances on each line).
+- `echo "Welcome To The Geek Stuff" | sed 's/\(\b[A-Z]\)/\(\1\)/g'` wraps each capital word-start in parentheses.
+- Save results to the file with `-i`; use `-i.bak` to keep the original as a `.bak` file.
+
+### 11.4 awk
+
+- An interpreted programming language: text processing, formatted reports, arithmetic, string operations.
+- `awk 'pattern { action }' filename`. `$2 ~ /pattern/` = check if **column 2 contains** the pattern. Combine with `&&` and `||`. Substitute with `gsub`.
+- Data must be formatted: columns are consistently one field of info, rows are entries. If space is not the separator, use `-F` (for example `-F ","`). To keep a separator in output, set the **output field separator** with `-v OFS=","`.
+
+**Employee data used on the slides** (C1 name, C2 role, C3 department, C4 salary):
+
+```
+ajay   manager  account   45000
+sunil  clerk    account   25000
+varun  manager  sales     50000
+amit   manager  account   47000
+tarun  peon     sales     15000
+deepak clerk    sales     23000
+sunil  peon     sales     13000
+satvik director purchase  80000
+```
+
+| Command | Result |
+|---------|--------|
+| `awk '{ print $0 }' employee.txt` | Prints all fields |
+| `awk '{ print $1," ", $4 }' employee.txt` | Columns 1 and 4 separated by a space |
+| `awk '$2 ~ /peon/ { print $1 }' employees.txt` | Names where role matches "peon" (tarun, sunil) |
+| `awk '$2 ~ /peon/ && $1 ~ /a/ { print $1 }'` | Role "peon" **and** name contains "a" (tarun) |
+| `awk '{ gsub("peon","worker",$2); print $0 }'` | Replace "peon" with "worker" in column 2, print all |
+| `awk -F ',' '$2 ~ /peon/ { print $0 }' employees.txt` | Comma-separated input |
+| `awk -F ',' -v OFS="," '{ gsub("peon","intern",$2); print $0 }' employees.txt > patched.txt` | Comma in and out, replace, save |
+
+**CSV examples:** `awk -F',' '$4 ~ /[A-z]{1,}/ { print $4 }' pumpkin_dataset.csv` and `awk -F',' '{gsub("\\w+","Orange",$4); print $4}' pumpkin_dataset.csv`.
+
+### 11.5 Extrapolating log data with grep, awk, and regex
+
+**Grep + awk + regex** is a classic way to pull useful data out of log files (or any structured text).
+
+#### Core roles
+| Tool | Role with logs |
+|------|----------------|
+| **grep** (+ regex) | Filter lines that match a pattern |
+| **awk** | Split those lines into fields and extract/transform what you want |
+| **Regex** | The pattern language both tools use |
+
+You usually pipe them together: `grep ... | awk ...`
+
+#### Basic pattern
+```bash
+grep -E 'REGEX' logfile | awk 'pattern { action }'
+```
+
+- `grep -E` turns on extended regex (`+`, `{}`, `|`, etc.).
+- `awk` sees whitespace-separated columns as `$1`, `$2`, `$3`… by default.
+
+#### Common log examples
+
+**1. Pull all ERROR lines**
+```bash
+grep -E 'ERROR|FATAL' app.log
+```
+
+**2. Extract timestamps + error messages from Apache/Nginx-style logs**
+```bash
+grep -E ' 5[0-9]{2} ' access.log | awk '{print $4, $7, $9}'
+```
+- `$4` ≈ timestamp  
+- `$7` ≈ request path  
+- `$9` ≈ status code  
+
+**3. Find failed SSH logins (auth.log)**
+```bash
+grep -E 'Failed password' /var/log/auth.log | awk '{print $1, $2, $3, $11}'
+```
+Shows date + the username that failed.
+
+**4. Count how many times each IP appears**
+```bash
+grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' access.log | sort | uniq -c | sort -nr
+```
+(`grep -o` prints only the matching part.)
+
+**5. awk-only version with a regex condition**
+```bash
+awk '$9 ~ /^(4|5)[0-9]{2}$/ {print $1, $7, $9}' access.log
+```
+Prints client IP, request, and 4xx/5xx status.
+
+#### Useful regex pieces for logs
+| Pattern | Meaning |
+|---------|---------|
+| `^[0-9]{4}-[0-9]{2}-[0-9]{2}` | ISO date at start of line |
+| `([0-9]{1,3}\.){3}[0-9]{1,3}` | IPv4 address |
+| `ERROR\|WARN\|FATAL` | Severity keywords |
+| `\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b` | Email address |
+| `^.{1,20}` | First 20 characters (often a timestamp) |
+
+#### Tips
+- Always test the regex first with `grep -E` alone.
+- Use `awk -F','` (or another delimiter) if the log is comma-separated or uses a different separator.
+- Add `grep -i` for case-insensitive matching.
+- For very large logs, `grep` first to shrink the data, then pipe to `awk`.
+
+These are exactly the tools covered in the course (grep = find, awk = parse fields, regex for the pattern).
+
+### 11.6 In summary
+
+- **grep is find. sed is find and replace.** awk can do a ton more (parse separators, store fields in a variable, access them like an array).
+
+### 11.7 [calc] Check yourself on the data above
+
+1. Names with role "clerk": `awk '$2 ~ /clerk/ { print $1 }' employee.txt` prints **sunil** and **deepak**.
+2. Names in the sales department: `awk '$3 ~ /sales/ { print $1 }' employee.txt` prints **varun, tarun, deepak, sunil**.
+3. Managers whose name contains "a": `awk '$2 ~ /manager/ && $1 ~ /a/ { print $1 }' employee.txt` prints **ajay, varun, amit**.
+4. `grep -E "^\w{5}$" /usr/share/dict/words` matches lines made of exactly 5 word characters.
+
+---
+
+## 12. PC hardware
+
+*Source: [W7], with CPU detail from [W10]*
+
+### 12.1 Components
+
+| Component | What it is |
+|-----------|------------|
+| Motherboard | Typically the largest printed circuit board in the chassis. Distributes electricity and facilitates communication between the CPU, RAM, and every other component |
+| CPU | Takes instructions from a program and performs a calculation |
+| RAM | **Volatile** memory: temporary storage giving applications a place to store and access data short term |
+| Storage disks | HDD (mechanical), SSD, NVMe |
+| GPU | Integrated **or** dedicated / discrete |
+| PSU | Power Supply Unit |
+
+### 12.2 The CPU
+
+- Three key stages: **fetch, decode, execute**. The CPU fetches the instruction from RAM, decodes what it is, then executes it using the relevant parts of the CPU. (Also called the fetch-execute cycle.)
+- **CPU specs to understand:**
+
+| Spec | Meaning |
+|------|---------|
+| Core count | Each core is like a CPU inside the CPU that can execute programs. More cores = multiple programs at once |
+| Multi-threading | Hyper-Threading (Intel) / Simultaneous Multi-Threading (SMT). Each core acts somewhat like 2 cores |
+| Base clock speed | The CPU is driven by a digital clock measured in Hz. It can do some task each cycle, so higher clock = more instructions. Usually between 1 and 5 GHz [W10] |
+| Overclocking support | Raising the boost clock beyond manufacturer limits to run even faster |
+| L cache (L1, L2, L3) | Three cache levels hold data needed during execution. If the data is not in L1, the CPU looks in L2 then L3. **Size:** L1 smallest, L3 largest. **Speed:** L1 fastest, L3 slowest |
+
+- Usually cooled by a heat sink and fan, or water cooling. Most newer CPUs include an **on-die GPU** [W10].
+
+### 12.3 RAM
+
+- Temporary storage. More RAM means more data can be accessed and read almost instantly, instead of being written to the hard drive.
+- **DDR = Double Data Rate.** DDR5 is the latest iteration on the slides.
+
+### 12.4 Storage
+
+| Type | How it stores data | Facts |
+|------|--------------------|-------|
+| **HDD** | **Platters**, stored **magnetically** | Mechanical. Fragmentation over time. Slower, cheaper per GB |
+| **SSD** | **Semiconductor cells** (bits stored on cells) | Built-in **controller**: wear leveling, read and write caching. Faster, more expensive |
+| **NVMe** | Non-volatile Memory Express | Newer SSD interface over PCIe (slides are image and link only) |
+
+**HDD vs SSD:**
+- SSDs are faster for data access and read/write speeds.
+- **HDD failures are easier to detect**: head movements slow down over time, and it makes loud noises since it is all mechanical.
+- SSDs do not make scary noises; software can detect decreasing read/write speeds that point to failure.
+- HDDs still have **greater longevity** than SSDs (in a stable environment, not a laptop).
+
+### 12.5 GPU
+
+- Accelerates rendering of images and video. Originally for video games and CAD; now handles a wide range of **parallel processing** tasks.
+
+| Type | Description |
+|------|-------------|
+| **Integrated** | Built directly into the CPU. Common in laptops and small, lightweight desktops |
+| **Dedicated / discrete** | A graphics card with its **own dedicated memory (VRAM)** and processing power |
+
+### 12.6 Motherboard bridges
+
+| Bridge | Handles the data connections to |
+|--------|--------------------------------|
+| **Northbridge** | CPU, RAM, PCIe |
+| **Southbridge** | BIOS, USB, SATA, PCI bus |
+
+### 12.7 Gathering system information
+
+| OS | Tool |
+|----|------|
+| Windows | `msinfo` / System Information; PowerShell `Get-ComputerInfo` |
+| Linux | `lshw` |
+| Mac | System Report |
+
+---
+
+## 13. The boot process, bootloaders and the kernel
+
+*Source: [W7] and [W10]*
+
+### 13.1 Types of boot
+
+- **Cold boot:** first start, or power on after shutdown.
+- **Warm / hot boot:** after a reboot (config changes, updates) or after waking from sleep.
+
+### 13.2 Order of operations (cold boot)
+
+| Step | What happens |
+|:----:|--------------|
+| 1 | Push the power button |
+| 2 | **CPU powers on** and gets an instruction to run the BIOS. The BIOS has a flag for whether this was a cold or warm boot |
+| 3 | **BIOS (or UEFI)** runs, stored on a **ROM chip** (today it can be updated). It triggers **POST** |
+| 4 | **POST (Power On Self Test)** tests and initializes system devices: CPU, chipset, RAM, motherboard, video card, keyboard, mouse, hard disk, optical drive, and other hardware including integrated peripherals. A POST error screen appears if it fails |
+| 5 | BIOS lists disks with partition tables and **seeks a boot loader** on a boot device, using a default disk or the boot order |
+| 6 | The **bootloader** loads the kernel into RAM (BootMgr for Windows, GRUB for Linux) |
+| 7 | The **kernel takes control**, starts processes to load and run the OS |
+
+### 13.3 BIOS vs UEFI
+
+| | BIOS | UEFI |
+|--|------|------|
+| Released | 1981 | 2002 |
+| Mode | 16-bit | 32-bit or 64-bit |
+| Partition scheme | Relies on **MBR** to locate and load the bootloader | Uses **GPT** instead of MBR |
+| Max disk | **2.2 TB** (limit of MBR) | **9,400,000,000 TB** (limit of GPT) |
+| Extras | | Network booting and remote diagnostics; **Secure Boot** |
+
+- **BIOS = Basic Input Output System.** **UEFI = Unified Extensible Firmware Interface.**
+- **Secure Boot** (part of UEFI) restricts boot to **signed** applications. The machine will not boot an OS unless it has a recognized key showing where the OS came from. Malware cannot interfere with boot. [W9] adds: it uses digital signatures to validate authenticity, source, and integrity, preventing things like certain rootkits.
+- **TPM (Trusted Platform Module)** [W9]: a chip that can start in quarantine mode if integrity is compromised, scans the BIOS for unauthorized changes (some Chromebooks), and provides safe storage of encryption keys, certificates, and passwords.
+- A UEFI machine must have **legacy mode** enabled to read MBR disks. If the BIOS is in UEFI mode, disks must use GPT.
+
+### 13.4 How the BIOS finds a bootloader
+
+- It tries each device in order by loading the **first sector (boot sector)**. If the sector cannot be read, it goes to the next device. If it reads, some BIOSes also check for the **boot sector signature `0x55 0xAA`** in the last two bytes of the 512-byte sector before accepting it.
+
+### 13.5 Bootloaders
+
+**Bootloader tasks (in order):**
+1. Load basic filesystem drivers (so it can read the filesystem it lives on).
+2. Load and read the configuration file.
+3. Load and run supporting modules.
+4. Display the operating system menu.
+5. Load the selected OS (load and execute the kernel, handing control to the OS).
+
+| Bootloader | Details |
+|------------|---------|
+| **NTLDR** | Default for Windows NT, 2000, XP. `BOOT.INI` on the active partition lists OSes. `NTDETECT.COM` is a helper that detects hardware |
+| **BOOTMGR** | New Windows bootloader (Vista, 7, 8, 10). OS list read from the **BCD** file in the BOOT directory on the active partition. Self-contained |
+| **GRUB(2)** | Most popular Linux bootloader; can boot many OSes. Boot settings in `grub.cfg` (GRUB2) or `menu.lst` (GRUB). **Modular**, loads additional modules from disk |
+| barebox | Embedded systems (printers, cameras, cars, airplanes) |
+| boot.efi | EFI bootloader used in Mac devices since 2006 |
+| BootX | Former Mac bootloader |
+| ARM Core Bootloader | Microcontrollers (used in iPhones among others) |
+| OpenBIOS | Free, portable boot manager (GNU-GPL) |
+
+**Windows kernel loading:** `winload.exe` is a system loader started by BOOTMGR. It loads essential device drivers and `ntoskrnl.exe`, a core part of Windows.
+
+**Boot menu options include:** choose the OS or version, safe mode, memory diagnostic tool; then the bootloader passes control to the kernel, which kicks off initial processes.
+
+### 13.6 Viewing boot logs
+
+| OS | Command |
+|----|---------|
+| Windows | Enable logs in System Configuration; file `C:\Windows\ntbtlog.txt` |
+| Linux | `dmesg \| less`; `journalctl -b` (last boot); `journalctl -b -1` (previous boot entry) |
+| Mac | `sudo log show --predicate "processID == 0" --start $(date "+%Y-%m-%d") --debug` |
+
+### 13.7 The Linux startup in one view [W10]
+
+1. System powers up. BIOS does minimal hardware initialization, hands control to the boot loader.
+2. Boot loader calls the kernel.
+3. The kernel loads an **initial RAM disk** that loads the system drivers, then looks for the root file system.
+4. Once the kernel is set up, it starts the **systemd** initialization system.
+5. systemd continues to mount the host's file systems and start services.
+
+**What the kernel does once started** [W10]: CPU inspection, memory inspection, device bus discovery, device discovery, set up auxiliary systems (networking and so on), **mount the root filesystem** (defined in `/etc/fstab`), start userspace by starting the **init** process (init = systemd on Ubuntu).
+
+Handy commands: `dmesg` (kernel ring buffer; startup messages since we cannot see them live), `cat /proc/cmdline` (how the kernel was called to start, plus parameters).
+
+### 13.8 What a kernel is
+
+The kernel is the interface between hardware and the OS. **Four jobs:**
+
+| Job | Description |
+|-----|-------------|
+| **Memory management** | Keep track of how much memory is used to store what, and where |
+| **Process management** | Decide which processes can use the CPU, when, and for how long |
+| **Device drivers** | Mediator / interpreter between the hardware and processes |
+| **System calls and security** | Receive requests for service from the processes |
+
+- **Where it fits:** hardware at the bottom (RAM, CPU, I/O devices) > the Linux kernel (software residing in memory that tells the CPU what to do) > user processes (which collectively make up **user space**). The kernel also lets processes communicate with each other (**IPC**).
+- **Kernel space vs user space:** all OSes divide kernel space (where the kernel operates) from user space (where user processes run). User processes cannot access kernel space except through the small interface the kernel exposes: **system calls**.
+- **Kernel versions:** the major number (4.x vs 5.x) does **not** mean anything special; it increments when the number after the dot looks "too big". The old odd/even scheme (odd = development, like 2.5) was abandoned after 2.6; pre-release kernels are now marked **`-rc`**.
+- Kernels by OS: Windows NT kernel, Mac XNU, Linux kernel. The Linux source is on GitHub (torvalds/linux).
+
+### 13.9 Linux, Windows, Mac OSes
+
+- **Linux OS = Linux distribution.** The OS ("pretty name") determines how user space runs. Ubuntu 22.04.4 LTS is the latest LTS on the slide; **LTS = long-term support** (five years of free security and maintenance updates, until April 2027).
+- Latest Windows on the slide: 11. Latest Mac on the slide: macOS 14 Sonoma.
+- **Licensing:** Windows (educational license available), Mac (usually locked to Apple hardware), Red Hat Linux (enterprise, paid development team) need licenses. Unix and Linux OSes (distributions) need no license.
+- Mac is **based on Unix** (open-source core with many modifications), so it is Unix-like. Linux is also Unix-like with its own branch of development.
+
+### 13.10 Exam traps for this section
+
+- **[!]** The slide summary says "BIOS loads kernel into RAM" in one bullet, but the detailed steps and the final bullet say the **bootloader** loads the kernel into RAM. Answer: **the bootloader loads the kernel.**
+- MBR and GPT are **partition tables**; BIOS and UEFI are **firmware**. BIOS pairs with MBR, UEFI with GPT.
+- Windows bootloader = BOOTMGR; Linux = GRUB.
+
+---
+
+## 14. Virtual machines
+
+*Source: [W7]*
+
+### 14.1 Virtualization and hypervisors
+
+- Software called **hypervisors** separate physical resources from the virtual environments that need them, dividing them up for virtual environments to use. Hypervisors can sit on an OS (like on a laptop) or be installed directly on hardware (like a server).
+
+| Type | Also called | Details |
+|------|-------------|---------|
+| **Type 1** | Bare metal | Installed **directly on hardware**, where the OS is normally installed. Most companies choose it for enterprise and data center needs. AWS, Google Cloud use bare metal hypervisors |
+| **Type 2** | Client / hosted | Runs **within the OS** of the host machine. **Higher latency** than bare metal because requests pass through the extra OS layer. **VirtualBox in lab is type 2** |
+
+- **Host** = the machine and OS that load when you turn on the system. **Guest** = the virtualized machine that can be turned on and off independently of the host.
+- Needs: a **CPU with virtualization support**. When you create a VM you define the hardware it can use: CPU, RAM, disk space (GPU is possible but limited; it is good for offloading visual tasks).
+- **Host considerations**: CPU cores, RAM allocation, disk space, network mode (NAT/bridged/host-only), nested virtualization support.
+- Other VM managers: VirtualBox (focus), VMware, Parallels; Windows has **Hyper-V** (not on Windows 10/11 Home).
+- **Apple silicon (M1, M2, M3)** uses ARM processors. Software must be compiled for ARM, so only ARM editions of OSes run. **UTM** is a free VM manager for ARM Macs (VirtualBox on ARM Mac was only a beta).
+
+### 14.2 Creating and installing a VM
+
+1. **Choose the hardware first** (your laptop must exist before it has an OS): RAM, CPU (both are also needed by the host, so pick fairly), disk space (finite or allowed to grow; note disks do not normally "grow").
+2. The "disk" is a **folder on your host** of reserved size. RAM is eaten once the guest starts. The CPU is virtualized and takes from the host when you hit go.
+3. Pick an **ISO** (optical disk image): a complete copy of everything stored on a physical optical disc (CD, DVD, Blu-ray). Used mainly for distributing large programs and OSes as one downloadable file. An ISO may be only installation media and may ask for internet.
+4. "Plug in" the ISO and start the VM. Install guest tools/drivers for better performance and integration.
+
+### 14.3 Real-world note: bootable media
+
+- In the real world you would download the ISO and create a **bootable disk** (usually a USB). The BIOS can detect bootable partitions on the USB because it has a partition table. VirtualBox does this for you; you only specify the ISO.
+- ISOs come from distribution sites (distrowatch.com). Ubuntu is the "new to Linux? start here" distribution. Licensing is a problem for Windows and Mac, so Unix/Linux VMs are most common. Tools for bootable USBs listed: Rufus and Ubuntu's tutorial.
+
+### 14.4 First boot behavior
+
+- On first boot the **virtual disk is skipped** because it has no partition table with a bootable partition, so the VM goes to the ISO (installation media).
+- After install, check the **boot order** in Settings and "unplug" the installation media so the VM boots from the disk.
+
+### 14.5 Other notes
+
+- Once a VM is powered off, the hypervisor **releases resources** back to the host.
+- The hypervisor is a **process**, not a file in your files.
+- More exists (networking, Guest Additions, snapshots, cloning).
+- **VMs vs containers:** a VM needs a full OS (space heavy, update and security concerns). A **container** packages an application's code, libraries, and dependencies, making it portable, and need not run a full OS.
+- PopOS note: increase VM screen resolution from 800x600; sometimes you must press Enter instead of clicking.
+
+---
+
+## 15. Disks, devices and partition tables
+
+*Source: [W9]*
+
+### 15.1 Size units
+
+| Term | Meaning |
+|------|---------|
+| Bit (b) | Smallest unit, holds 0 or 1 |
+| Byte (B) | 8 bits |
+| 1 kilobyte (kB) | **1,000** bytes = 8,000 bits (powers of 10, recommended by the IEC) |
+| KiB / MiB (kibibyte, mebibyte) | Powers of **2**: 1 KiB = **1,024** (2^10) bytes. MiB is "mega" plus "binary" |
+
+### 15.2 Devices in /dev
+
+- The first character in a permission block: `d` directory, `-` regular file, `b` block, `c` character, `p` pipe, `s` socket. The kernel needs drivers to use block and character devices. `cat /proc/devices` lists them.
+
+| Type | Behavior | Examples |
+|------|----------|----------|
+| **Block device** | Programs access data in **fixed chunks** | Disks (HDD, SSD, NVMe), CD, USB. Block sizes 512 bytes to 4 KB |
+| **Character device** | Works with **data streams**. No size; reads and writes go straight to the kernel | `/dev/null`, `/dev/zero`, `/dev/random`, `/dev/urandom`; printers |
+| **Pipe device** | Named pipe; like a character device but goes to another process | `mkfifo` |
+| **Socket device** | Special-purpose interface for inter-process communication | |
+
+**Reading /dev:**
+
+| Path | Device |
+|------|--------|
+| `/dev/sd*` | Hard disks / SSD |
+| `/dev/xvd*` or `/dev/vd*` | Virtual disks |
+| `/dev/nvme*` | Non-volatile memory devices |
+| `/dev/dm-*` or `/dev/mapper/*` | Device mapper (LVM) |
+| `/dev/tty*`, `/dev/pts/*`, `/dev/tty` | Terminals (move characters between a process and an I/O device) |
+| `sr`, `ttyS` / `ttyUSB`, `snd` / `audio` | CD, serial ports, audio |
+
+- Disk names give a **device type and the order it was discovered** (`/dev/sda`, `/dev/xvda`, `/dev/sdh`). Motherboards can help with ordering.
+- **Random** [W13]: `/dev/random` is truer random (crypto-grade); `/dev/urandom` is "lazy" random, fine for code that needs random but not truly random. `/dev/zero` is used with `dd`.
+
+### 15.3 What a disk needs to be useful
+
+1. A **partition table** (MBR or GPT).
+2. **Partitions** (start and end defined by the table).
+3. A **filesystem** on the partition.
+4. In Linux, the filesystem must be **mounted** (and added to `/etc/fstab` to persist). In Windows, assign a drive letter when partitioning (it auto-mounts).
+
+### 15.4 Partition tables: MBR vs GPT
+
+| | **MBR** (Master Boot Record) | **GPT** (GUID Partition Table) |
+|--|------------------------------|--------------------------------|
+| Partitions | **4 primary** (extended partition can hold more **logical** partitions) | **128** (effectively no practical limit) |
+| Disk size cap | **2 TB** | 9.4 ZB (64-bit LBAs: 8 ZiB; up from 2 TiB with 32-bit) |
+| Works with | **BIOS** (UEFI needs legacy mode) | **UEFI** |
+| Where the info lives | First sector (512 bytes). The partition table **and** boot loader are in the same place, so recovery is poor if corrupted | **Bootloader in the EFI partition**. Primary **and backup** partition tables |
+| Identifier | | Each partition gets a very long **globally unique identifier (GUID)** |
+| Tools | `fdisk` | `gdisk` |
+
+**MBR in detail:** the first sector (typically 512 bytes). **[!]** 512 bytes is 4,096 bits; the slide writes "2048 bits", which is wrong arithmetic. It holds **boot code, a disk signature, the partition table, and an end marker `0x55AA`**. The partition table is **64 bytes**, **16 bytes per partition**, so 4 primary partitions. View it: `dd if=/dev/sda bs=510 count=1 2>/dev/null | tail -c 64 | hexdump -C`.
+
+**GPT in detail:**
+- **LBA 0:** a **Protective MBR** (type `0xEE`, EFI_GPT_DISK) for compatibility with legacy tools; it has only one partition covering the whole disk. The first 440 bytes of boot code are **not executed by UEFI firmware**.
+- **LBA 1:** the **primary GPT header** (defines partition count). The **backup header** is in the **last LBA** of the disk.
+- Partition entries start at the third sector; each takes **128 bytes** (so 4 entries per sector).
+
+### 15.5 Partitioning tools
+
+| Tool | Supports | Behavior |
+|------|----------|----------|
+| `fdisk` | **MBR** | Lets you review changes and then write them out |
+| `gdisk` | **GPT** | Lets you review changes and then write them out |
+| `parted` | **MBR and GPT** | Changes take effect **immediately**, no review process **[!]** |
+| Windows | Disk Management; PowerShell `Get-Partition` | |
+
+(The slides show `fdisk` as MBR-only and `gdisk` as GPT-only.)
+
+### 15.6 Why partition?
+
+- Separate data from the kernel/OS (so a user cannot overload the OS portion; always room for updates).
+- Make data independent of the kernel/OS (keep your data through updates or version changes).
+- **Dual booting:** one partition for the Linux filesystem and one for Windows; the disk's bootloader lets you choose which kernel starts.
+- Partitions are just **chunks of a block device**. They still need a filesystem and must be mounted.
+
+### 15.7 Sectors
+
+- A sector is a subdivision of a track on a magnetic or optical disc, made of a header area (ID) and a data area. Sizes: **512 bytes** (HDDs), **2048 bytes** (CD-ROM and DVD-ROM), **4096 bytes / 4 KiB** (newer HDDs and SSDs, called **Advanced Format**). View the partition table to get the sector size.
+
+### 15.8 Installing and adding disks
+
+- **Fresh PC:** the installer uses the partition table that matches your BIOS (UEFI means GPT), creates special-purpose partitions if needed, and lets you choose partition sizes for data vs OS.
+- **Adding a disk to an installed OS:** create a partition table, one or more partitions, and a filesystem. Linux: mount and add to `/etc/fstab`. Windows: assign a drive letter (auto-mount).
+- Windows drive letters: `C:` is the assumed primary partition; if it runs out of letters Windows supports mount points. Linux runs `sdaa` and onward.
+
+---
+
+## 16. Filesystems, inodes, links and mounting
+
+*Source: [W9]*
+
+### 16.1 What a filesystem is
+
+- The structure and logic rules used to manage groups of data and their names. Without a filesystem, data on a storage medium is one large body with no way to tell where one piece stops and the next begins. `strings block_device` shows readable text in a device.
+- `file` command: determines a file's type by running a series of tests, **not** by its extension.
+- **What we see:** `ls`, `tree`, `cd`. **What it really is:** a **pool of data blocks**, plus a **database system that manages the pool using the inode data structure**.
+
+### 16.2 Filesystem types
+
+| Filesystem | Notes |
+|------------|-------|
+| **ext2 / ext3 / ext4** | ext2 = Unix FS + Fast FS. **ext3 added journaling** (data integrity, faster booting). ext4 supports larger files and more subdirectories. Linux default (also XFS, Btrfs) |
+| **Btrfs** (B-tree) | Newest, on track to replace ext4 (predicted in 2020) |
+| **FAT** (Windows) | `vfat` (up to 4 GB), `exfat` (more than 4 GB) |
+| **NTFS** | Modern Windows default (also exFAT, FAT32) |
+| **XFS** | High-performance (Red Hat / enterprise) |
+| **HFS+** | Apple standard, now **APFS** (also HFS+) |
+| **ISO 9660** | CD-ROM standard |
+
+Differences include compatibility, metadata (permissions, ownership, extended attributes), journaling, and performance characteristics.
+
+### 16.3 Making a filesystem
+
+`mkfs -t fs_type blockdevice_or_file` (run as root). `mkfs` determines the blocks in the device and sets defaults. On success it prints details about the **superblock**. Examples: `mkfs.ext4`, `mkfs.xfs`.
+
+### 16.4 Blocks vs sectors
+
+- **Sector** = the **physical** disk area. A **filesystem block** is an abstraction over disk sectors, possibly several sectors.
+- A block is the **largest contiguous amount of disk space allocated to a file** and the largest amount of data transferred in a single I/O operation.
+- Get the block size: `sudo blockdev --getbsz /dev/xvda1` (bytes).
+
+### 16.5 Filesystem terminology
+
+| Term | Meaning |
+|------|---------|
+| **Superblock** | File system metadata: type, size, status, and information about other metadata structures ("metadata of metadata") |
+| **dentry** | The glue relating **inode numbers to file names**; maintains the relationship between directories and their files |
+| **inode** | Metadata about a file: ownership (user, group), access mode (rwx), file type, and the data blocks holding the content |
+| **file** | A block of logically related arbitrary data |
+
+- View the superblock: `sudo dumpe2fs -h /dev/xvda1`.
+- Superblock fields on the slide: **Magic** (a signature; at mount the OS checks for it, and if wrong the mount fails, perhaps because the disk is unformatted or holds other data), **Blocks** (total blocks), **InodeBlocks** (blocks set aside for inodes), **Inodes** (total inodes in those blocks).
+
+### 16.6 Inodes in depth
+
+- Internally the OS does not care about file names. **Linux uses inodes; Windows uses file-IDs.**
+- An inode captures: **size, permissions, date modified, and where the data resides (which blocks)**. Every file references an inode and vice versa.
+- The **number of inodes is not tied to disk size**.
+- Commands: `ls -li` (first column is the inode), `stat filename`, `df -ih /` (**inodes** used), `df -h /` (**blocks** used / disk size).
+- **Two resources:** blocks (for data) and inodes (for metadata). Each file consumes one inode. You can exceed the inode quota with no blocks by creating lots of empty files (infinite `touch`), or exceed the block quota with **one** huge file using only one inode.
+- **Block allocation map / block bitmap:** a 0 or 1 per block showing free or in use.
+
+### 16.7 Links, copy, move
+
+| Operation | What happens |
+|-----------|--------------|
+| **Hard link** | Another **file name for the same inode**. All hard-linked names point to the same inode **and the same blocks**. A change to one changes the blocks. Cannot cross filesystems; cannot link directories (normally) |
+| **Soft (symbolic) link** | A file with **its own inode** that points to **another file's name** (not to blocks). Removing the symlink has **no effect** on the real file. Can cross filesystems; can point to directories |
+| **Copy** | Files exist with **unique inodes** written to **unique blocks** |
+| **Move** | A **new file name associated with the same inode** |
+
+- Create: `ln target link_name` (hard link). Symbolic: `ln -s target link_name` (the slide writes `ls --symbolic`; the real option is on `ln`). Check with `stat`. Look at `--relative` for the path type.
+- **Windows:** symbolic links are "shortcuts". PowerShell: `New-Item -ItemType SymbolicLink -Path "Link" -Target "Target"` and `-ItemType HardLink`.
+
+### 16.8 Mounting a filesystem
+
+You need to know: the filesystem's **device / location**, the **filesystem type**, and the **mount point** (where it attaches in the directory structure; `/mnt/` is the common "playground").
+
+| Command | Purpose |
+|---------|---------|
+| `mount -t type device mountpoint` | Mount |
+| `mount -a` | Mount everything in `/etc/fstab` |
+| `umount` | Unmount; kernel synchronizes with disk |
+| `sync` | Synchronize with disk |
+| `blkid` | Lists devices, their filesystems, and **UUIDs** |
+
+- **Use the UUID** (universally unique identifier) instead of device names, because device names can change (one disk read before another at power on, or different USBs have different data).
+- **Mount options:** `-r` or `ro` read-only; `rw` read-write; `-t` filesystem type; `exec` / `noexec` allow or block program execution; `suid` / `nosuid` allow or block setuid programs; `uid` treat files as owned by the given uid.
+- **Why unmount / eject matters:** the kernel does not write changes immediately; they are stored in **RAM** until a "good time" (or you hit save), and the kernel may cache a file in RAM. `umount` forces synchronization. Wait for the system to say it is finished before removing a device.
+
+### 16.9 /etc/fstab (filesystem table)
+
+Long-term "please mount" entries. Each entry has, in order:
+
+| Field | Meaning |
+|:-----:|---------|
+| 1 | **UUID**, device, or LABEL |
+| 2 | **Mount point** |
+| 3 | **Filesystem type** |
+| 4 | **Options** (long form, comma separated) |
+| 5 | **Backup info for dump** (archived; usually set to **0**) |
+| 6 | **Filesystem integrity (fsck) test order**: **1 for root**, **2 for all others**, **0 to disable** the bootup check (the usual) |
+
+### 16.10 Sizing up and copying
+
+| Command | Purpose |
+|---------|---------|
+| `df` | **Filesystem** disk space usage: device, 1K-blocks, used, available, use %, mounted on. `df -h` human readable |
+| `du` | **File** space usage: find out what is hogging disk space |
+| `dd if=/dev/zero of=new_file bs=1024 count=1` | `if` input file (default STDIN), `of` output file (default STDOUT), `bs` block size (read and write this many bytes at a time), `count` number of blocks to copy. Do not copy "all" of `/dev/zero` |
+| `fallocate -l 10MB my_big_file` | Make a file of a given size |
+
+### 16.11 Special-purpose filesystems
+
+| Name | Purpose |
+|------|---------|
+| `/proc/` | Process info. **Each numbered directory is a process**; files inside represent aspects of it. Also holds kernel and hardware info |
+| `tmpfs` | Uses **RAM and swap** as temporary storage (as written on the slide, `/tmpfs/`) |
+| Squashfs | **Read-only**, content stored compressed and extracted on demand |
+| Overlay | Merges directories into a composite; **containers use these** |
+
+### 16.12 Swap space
+
+- Disk area used to store **memory pages** is **swap space**. It can be a **partition or a file**. If you run out of memory, disk serves as overflow.
+- Set up with `mkswap device/file` and `swapon device/file`. See memory use with `free` and `vmstat`.
+- Old rule: swap = 2 x RAM; you do not need it, and in HPC swap use is bad. Windows equivalent: the **paging file**.
+- Forgot to exit vim safely? **Swap files** (`.swp`) exist for that.
+
+### 16.13 Journaling
+
+- The filesystem records **pending writes to a journal** before updating the indexes. If a power cut or failure corrupts things mid-write, the OS uses the log to **repair** broken, partially written files at restart.
+- Older filesystems without journaling write to disk less often and may be faster, but are **more prone to damage** from interrupted writes. (ext3 introduced journaling.)
+
+### 16.14 Repairing
+
+`fsck device`: the filesystem **must be unmounted**, otherwise you can cause the conflict you are trying to fix.
+
+### 16.15 Windows mounts
+
+Devices are usually auto-mounted using **drive letters**. `C:` is an assumed default primary partition.
+
+---
+
+## 17. Processes and process control
+
+*Source: [W10]*
+
+### 17.1 What a process is
+
+- A process contains: **memory context**, **priority** (dictates how much CPU time it gets), and a **Process ID (PID)**. The **init process has PID 1**. **Every process has a parent**.
+- Running programs create processes. Programs can be compiled code (binaries) or scripts.
+- The kernel gives each process a unique PID, tracks its memory and its readiness to resume, and processes have owners and user IDs and effective user IDs (see `/etc/passwd` and pseudo-users).
+- **/proc:** Linux treats everything as a file, including processes. Process info is in the `/proc` filesystem. `cat /proc/12345/status`. `/proc` is how the kernel views the system.
+
+### 17.2 Terminology
+
+| Term | Meaning |
+|------|---------|
+| **Process** | A running program instance (own PID, memory, owner) |
+| **Application / program** | The code (binary or script). Running one creates a process. You can open many Word documents or SSH connections: unique processes operating independently. An application may consist of multiple processes |
+| **Daemon** | A background process that operates autonomously, with no user intervention (often ends with `d`) |
+| **Service** | A "background process" that is started or stopped based on certain circumstances |
+
+### 17.3 Looking at processes
+
+| Command | Shows |
+|---------|-------|
+| `ps` | Processes attached to your **terminal** |
+| `ps a` | Processes attached to your **user** |
+| `ps au` | Your user's processes with common information columns |
+| `ps ao ppid,pid,command,user,tty,stat` | Chosen columns: **PPID, PID, command, user, controlling terminal, state** |
+| `ps aux` | Common full listing |
+| `pstree` | Tree of processes |
+| `top` / `htop` | Interactive process viewers |
+| `pgrep` / `pidof` | Find PIDs by name |
+| `free` / `free -h` | Memory in use |
+
+**Process metadata:** PID, PPID (parent PID), user, command, controlling terminal (a link slide: `linuxjourney.com/lesson/controlling-terminal`).
+
+### 17.4 Process states (STAT column)
+
+| State | Meaning |
+|:-----:|---------|
+| **R** | Running: running **or ready to run** |
+| **S** | Sleeping: not running; waiting for an event (keystroke, network packet) |
+| **D** | Uninterruptible sleep: waiting for **I/O** such as a disk drive |
+| **T** | **Stopped**: instructed to stop |
+| **Z** | **Zombie** (defunct): a child that has terminated but has not been cleaned up by its parent |
+| **<** | High-priority process (given more CPU time: "less nice") |
+| **N** | Low-priority process ("nice"): gets CPU time only after higher-priority processes are serviced |
+
+### 17.5 System calls (fork, exec, exit, wait)
+
+A system call is a programmatic way a program requests a service from the OS kernel.
+
+| Call | Purpose |
+|------|---------|
+| `fork` | A parent creates a **new child**, a **copy** of the parent. The parent may then wait for the child |
+| `exec` | **Replaces the program** executed by a process. After a fork, the child can `exec` to run a different program than the parent |
+| `exit` | Terminates the process with an exit status |
+| `wait` | The parent suspends until a child terminates and can get its **exit status** |
+
+### 17.6 Zombies and orphans
+
+| | Zombie | Orphan |
+|--|--------|--------|
+| What | A **terminated** process stays a zombie (defunct) **until the parent does `wait`** on it | The **parent terminated first**; the child had not |
+| Rules | A child **always first becomes a zombie**. Normally the parent waits on it immediately | All processes must have parents, so it is **adopted by init (PID 1)** and terminated |
+| Demo code | `zombie.c`: child done, parent never cleans it up | `orphan.c`: orphan made by killing its parent (`pids.c` just forks parent and child) |
+
+### 17.7 Signals and killing
+
+| Signal | Meaning |
+|--------|---------|
+| **SIGHUP** (1) | Hangup. Sent when the **controlling terminal is closed** |
+| **SIGINT** | Interrupt: **Ctrl + C**; the system tries to gracefully kill the process |
+| **SIGTERM** (15) | Kill, but allow **cleanup**. The **default**. Does not kill child processes |
+| **SIGKILL** (9) | Kill "with fire," **no cleanup**. The `-9` flag |
+| **SIGSTOP** | Stop / suspend a process. **Ctrl + Z** |
+
+Commands: `kill PID`, `kill SIGNAL PID`, `killall`, `pkill`, Ctrl + C, Ctrl + Z. Exercise: an infinite loop script (`infinite.sh`); what do you kill?
+
+### 17.8 Foreground and background jobs
+
+- Processes are tied to the terminal they run in.
+- Start in the background: `command &`. List jobs: `jobs -l`. **A job ID is not a PID.** Stop with `kill %job_number` or `kill PID`.
+- Move to background: **suspend (Ctrl + Z), then `bg [job_number]`**. Move to foreground: `fg [%job_number]`.
+
+### 17.9 Detaching: screen and tmux
+
+| Tool | Notes |
+|------|-------|
+| **screen** | Virtual terminals; can detach the controlling terminal. `screen -S test-session` (create); `screen -ls` (list); **Ctrl + a d** (detach); **Ctrl + a k** (kill); `screen -r screen_number` (resume) |
+| **tmux** | The slide gives links only (the instructor says tmux is becoming her favorite). Both let a session keep running after you disconnect |
+
+### 17.10 Single-core multitasking and execution notes
+
+See section 19. For running scripts, see 9.2 (source vs execute).
+
+---
+
+## 18. systemd, services and logs
+
+*Source: [W10]*
+
+### 18.1 init and systemd
+
+- **init is the first process the kernel starts (PID 1)** and starts all units configured to be started by init. `/sbin/init` (sbin = system-level executables, generally needing root).
+- **systemd** is the init process plus more features: a system and service manager providing **on-demand starting of daemons/units** (`ls /etc/systemd/system/`), **mount and automount point maintenance** (`cat /etc/fstab`), and **snapshot support** (status of a service). On Ubuntu, init = systemd.
+- See which init is in use: `ps -p 1 -o comm=` or `ps 1` (you may need to follow a symbolic link).
+
+### 18.2 Services and daemons
+
+- A **daemon** is a background process that operates autonomously. A **service** is a background process started or stopped based on certain circumstances.
+- **Characteristics:** run in the background detached from any user session; provide essential services to the system or other processes; launched automatically by the init system (systemd, SysVinit, Upstart) at startup; enter a loop waiting for events or requests; may create child processes, fork new instances, or spawn worker threads.
+- **Common Linux services:** `httpd` (Apache web server), `nginx` (web server), `sshd` (SSH server, listens for incoming connections), `iptables` (firewalls), `mdadm` (software RAID manager). Examples also named: MySQL, rsyslogd.
+
+### 18.3 systemctl
+
+| Command | Purpose |
+|---------|---------|
+| `systemctl` / `systemctl list-units --type=service` | List units systemd has in memory (by default only those active, with pending jobs, or failed) |
+| `systemctl list-sockets` | Sockets in memory |
+| `systemctl status unit_name` | Terse runtime status plus the most recent journal log lines |
+| `systemctl start unit_name` | Start (activate) |
+| `systemctl stop unit_name` | Stop (deactivate) |
+| `systemctl reload unit_name` | Ask the unit to **reload its configuration** |
+| `systemctl restart unit_name` | Restart |
+| `systemctl enable unit_name` | Enable one or more units (start at boot) |
+| `systemctl daemon-reload` | Run after creating or editing a unit file |
+
+**enable vs start:** `start` runs it **now**; `enable` configures it for startup. (Disable is the opposite of enable; the slides list "enable one or more units" under building a unit.)
+
+### 18.4 Unit files
+
+- Service **unit files** are usually in `/etc/systemd/system/` or `/lib/systemd/system/`. Typical sections: `[Unit]`, `[Service]`, `[Install]`. The slides link to the structure of a service file and a "make your own service" tutorial (no text on the slides). To build one: create the unit file, `systemctl daemon-reload`, `systemctl enable unit_name`.
+
+### 18.5 journalctl
+
+| Command | Result |
+|---------|--------|
+| `journalctl` | All logs since the system was created |
+| `journalctl -b` | Last boot (`-b -1` for the one before) |
+| `journalctl -u unit_name` | One unit (tab-complete works) |
+| `journalctl -xe` | Recent logs with explanations |
+| `journalctl --since "2015-01-10" --until "2015-01-11 03:00"` | Time range |
+| `journalctl --since 09:00 --until "1 hour ago"` | Relative time |
+| `journalctl -u nginx.service --since today` | Unit plus time |
+
+### 18.6 Scheduled jobs
+
+- **cron jobs** make chronological ("every so often") jobs; they can also run `@reboot` [W13]. The slide has an example script `naughty-list.sh` (link only).
+- Windows boot scripts [W13]: registry key `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce` runs a script once. Linux: **crontab** `@reboot`; also `/etc/init.d` linked into `/etc/rc.d`.
+
+### 18.7 PowerShell process commands (from the slides)
+
+`Get-Process`; `WMIC`; `wmic process call create notepad.exe`; `Get-WmiObject win32_process -Filter "name = 'notepad.exe'"`; kill with `(Get-WmiObject win32_process -Filter "name = 'notepad.exe'").Terminate()`.
+
+---
+
+## 19. CPU, scheduling and memory management
+
+*Source: [W10]*
+
+### 19.1 Von Neumann architecture
+
+Still the basis of modern computers. Parts: **processing unit** (ALU plus registers), **control unit** (instruction register plus program counter), **memory** (stores data and instructions), **external mass storage**, **IO mechanisms**.
+
+- **ALU:** arithmetic (add, subtract) and logic (AND, OR, NOT). **CU:** controls the ALU, memory, and I/O; provides timing and control signals. **Memory unit:** RAM (primary / main memory), split into addresses and contents (binary).
+- **Registers:** high-speed storage areas in the CPU. **All data must be in a register before it can be processed.**
+- **Moore's Law** is a link-only slide.
+
+### 19.2 Multitasking
+
+- **Single CPU:** a single core (or a core within the hardware). Multitasking works by **time slicing**: each process gets a turn, which looks seamless to the user.
+- **Context switching:** when a process's time slice ends, (1) the CPU interrupts it, (2) the kernel records the state of CPU and memory so it can resume, (3) the kernel picks another process in the queue and prepares memory and CPU, (4) assigns it a time slice, (5) gives it to the CPU. Other kernel jobs (such as keyboard input) happen **between** time slices.
+- **SMP (Symmetric Multiprocessing):** multiple processors **share a common memory and OS**; each CPU has its own cache; all share one bus to main memory; each processor can be assigned a process. The idea carries to multi-core CPUs.
+- **Hyper-threading** (Intel's name for SMT): splits a physical core into virtual cores called **threads** (standard: **one core = two threads**). Lets each core do two things; if one thread waits, the other uses the resources. Specs list logical cores as if they were physical.
+
+### 19.3 Scheduling
+
+- **Earliest deadline first (EDF) / priority scheduling:** on each scheduling event, the queue is searched for the process closest to its deadline.
+- **Pre-emptive (fixed priority):** each process has a fixed priority; the scheduler orders the ready queue by priority; higher-priority arrivals **interrupt** lower-priority processes.
+- **Niceness:** `renice [-20 : 20] PID`. Usually 0. You can "bully" processes out of their natural turn-taking order. (The `<` and `N` flags in `ps` relate to this.)
+
+### 19.4 Memory management
+
+- The kernel has its own **protected memory (kernel space)**. In user space, each process needs its own section; some processes may **not** access another's memory; some memory is read-only.
+- The system can use disk as an offset: **virtual memory (swap and paging)**.
+- **MMU (memory management unit, on the CPU) plus the kernel:** the kernel breaks a process's memory into **pages** and keeps a **page table** mapping virtual addresses to physical (a mix of RAM and swap). **On-demand paging:** the kernel loads and allocates pages as the process needs them.
+
+### 19.5 Page faults
+
+| Type | Meaning |
+|------|---------|
+| **Minor** | The page **is in main memory** but the MMU does not know where (it can only remember so many locations), or the process needs more memory; the kernel finds free pages or makes room |
+| **Major** | The page is **not in main memory**; the kernel must **fetch it from disk** |
+
+Watch them: `/usr/bin/time cal > /dev/null` and `ps -o pid,min_flt,maj_flt PID`.
+
+---
+
+## 20. Programming, compiling and make
+
+*Source: [W12], with [W13] where tagged*
+
+### 20.1 Compiled vs interpreted
+
+| | Compiled | Interpreted |
+|--|----------|-------------|
+| How | Source code is **compiled into a program**; machine-code instructions go to the machine | Source is read and executed by a program (an **interpreter**) without compiling; instructions are scripts |
+| Languages | **Java, C, C++, Assembly** (Java "flirts with the line": it does both) | **Python, bash, JavaScript, Perl** |
+
+- **Python 2 vs 3:** 2 is end of life but still lingering; focus on 3 for new applications. **C++** is feature-rich or object-oriented C. Pick the language based on the project.
+- Python has no compile step, but code can be compiled into an executable (PyInstaller).
+
+### 20.2 Java: JDK, JRE, JVM
+
+| | Full name | What it is |
+|--|-----------|------------|
+| **JDK** | Java Development Kit | Software development kit: tools for developing, debugging. **Comes with the JRE** |
+| **JRE** | Java Runtime Environment | Software bundle that allows Java programs to run: class libraries and supporting files, **no** development tools |
+| **JVM** | Java Virtual Machine | The environment that **executes bytecode**. Bundled in both JDK and JRE |
+
+**[!]** The slide text says "JVM is not platform independent" in one line; the usual idea (and the point of the JVM) is that bytecode runs on any platform that has a JVM. Know the table above for the definitions.
+
+### 20.3 The workflow (command line, no IDE)
+
+| Step | C / C++ | Java | Python |
+|------|---------|------|--------|
+| 1. Write | `Filename.c` / `Filename.cpp` | `Filename.java` (class name must match the file name) | `Filename.py` |
+| 2. Compile | `gcc -Wall -o program source_code.c` | `javac java_class_name.java` | none |
+| 3. Run | `./program` | `java class_name` | `python filename.py` |
+
+- `-o` names the output executable; **`-Wall`** prints all warning messages.
+- **Compile-time error:** source cannot be compiled. **Run-time error:** it compiled but does not work as expected (unexpected input or output, crash).
+
+### 20.4 Java JARs
+
+- Java Archive Tool compresses class files (bytecode) into a jar: smaller to pass around. Create a manifest `META-INF/MANIFEST.MF` containing `Main-Class: Main` (the class holding `main`).
+- `jar cvmf META-INF/MANIFEST.MF proj.jar *.class`, then `java -jar proj.jar`. Without a manifest: `java -cp app.jar com.somepackage.SomeClass`.
+
+### 20.5 Executable formats
+
+| OS | Format |
+|----|--------|
+| Linux | **ELF** (Executable and Linkable Format) |
+| Windows | **EXE** |
+
+Compiling on one system does **not** give a program that runs on any system.
+
+### 20.6 The four compilation steps (C / C++)
+
+Compilation = translating source code into object code (machine language) by a compiler. Four steps:
+
+| # | Step | Command | Input to output | What it does |
+|:-:|------|---------|-----------------|--------------|
+| 1 | **Preprocessing** | `gcc -E code.c -o code.i` | `.c` to `.i` | Removes comments; **includes header files** (`#include`, like imports in Java); **replaces macros** (`#define`) with their values; conditional compilation. The `.i` has no hashtags |
+| 2 | **Compiling** | `gcc -S code.c` | `.i` to `.s` | Converts to an **assembly** file (low-level instructions). Reports **syntax errors and warnings** |
+| 3 | **Assembling** | `gcc -c code.s` | `.s` to `.o` | Converts assembly to **machine code** (binary/hex) in an **object file** |
+| 4 | **Linking** | `gcc code.o -o program` | `.o` to executable | Creates the final executable: (a) links all the project's object files together (for example `main.o` with `secondary.o`); (b) **links function calls with their definitions** in libraries |
+
+- **Static libraries:** the linker **copies all used library functions into the executable**. **Dynamic libraries:** the code is not copied; only the **library's name** is placed in the binary. **gcc uses dynamic libraries by default.** Link statically with `gcc -static -o prog_name object_files`.
+- **All in one:** `gcc --save-temps -o foo foo.c` generates the `.i`, `.s`, `.o` files (and `foo`, the linked executable).
+- Common flags: `-Wall` / `-Wextra` (warnings), `-g` (debug symbols), `-O0` / `-O2` / `-O3` (optimization levels), `-c` (compile only to `.o`), `-I` (include path), `-L` / `-l` (library path / library).
+- `objdump -d hello-c.o` (binutils package): `-d` displays assembler contents of executable sections.
+- **`ldd binary_name`** prints **shared object dependencies**. [W13] adds: also dependencies of those dependencies; useful when someone sends a compiled program without listing dependencies (try `ldd /bin/ls`); may not work with Java programs.
+- **Going back to source** (decompilers): Ghidra (C/C++), CFR (Java), uncompyle2 / uncompyle6 (Python).
+- **Debuggers:** **GDB** for C/C++, **JDB** for Java, **Valgrind** for memory leaks.
+
+### 20.7 Makefiles and make
+
+- For big projects, typing compile commands gets ugly. A **Makefile** is a special script run by the `make` command, an alternative to the IDE "Play" button. It can detect which file changed (to decide whether to recompile), detect your OS and pick libraries, create a series of actions (like arguments), and check program versions.
+- `make` searches the directory for a file called **`Makefile`**.
+
+**Format:**
+
+```
+target: pre-requisite list
+construction commands
+```
+
+| Part | Meaning |
+|------|---------|
+| **target** | What you ask `make` to build (an argument you can use with make) |
+| **prerequisites (dependencies)** | What the target needs, such as source code files |
+| **actions (construction commands)** | The commands used to compile, for example `gcc -Wall -o program code.c` |
+
+- The **first target is the default**: typing `make` runs it.
+- `make` only rebuilds what is out of date based on timestamps.
+
+**Demo Makefile from the slide:**
+
+```
+default: zombie.c pids.c orphan.c fork.c
+gcc -Wall zombie.c -o zombie
+gcc -Wall pids.c -o pids
+gcc -Wall orphan.c -o orphan
+gcc -Wall fork.c -o forky
+remove:
+rm zombie
+rm pids
+rm orphan
+rm forky
+```
+
+| You type | Result |
+|----------|--------|
+| `make` | Runs the default target (assuming dependencies are met) |
+| `make default` | Same as above, since `default` is first |
+| `make remove` | Removes the executables by name |
+
+- **Downsides and `cmake`:** make suits compiling on **one OS**. **CMake** is a **cross-platform** make: your source plus the OSes to build for and the compilers on them.
+- **Phony targets** [W13]: use `.PHONY` to avoid confusion between targets and existing files. Makefiles can work on multiple files.
+
+### 20.8 Variables, pointers, memory (brief)
+
+- A variable references a value; it is a pretty name for the memory block that holds the data. Different data types use different amounts of memory and have different operations. Slides on pointers and addresses, the **stack and the heap**, and `malloc` are links and an image only.
+
+### 20.9 Getting language support
+
+| OS | How |
+|----|-----|
+| Ubuntu | `apt install python python3 default-jdk gcc` and check PATH. [W13]: `apt install openjdk-14-jdk`, `apt install gcc` |
+| Windows | Installer from the internet; check PATH. **gcc for Windows: MinGW**. JDK from Oracle, OpenJDK, or AWS. Windows users install each compiler in **WSL2 and Windows** |
+| Mac | gcc: `xcode-select --install`; Java installer (marked "untested solutions" on the slide) |
+
+- **IDE** = Integrated Development Environment: editing source code, some Intellisense (guessing what you type), debugging via a GUI, and a play button to compile and run.
+
+### 20.10 The Oregon Trail lab (what the commands show)
+
+Compiled with FreeBASIC: download and extract the tarball (`tar xzf`), `sudo ./install.sh -i`, install `libncurses5-dev` and `libncursesw5-dev`, clone the repo, then `fbc -lang qb OREGON.bas`. The slides label this "will not succeed" and show a workaround installing `libtinfo5`.
+
+---
+
+## 21. Networking
+
+*Source: [W13]*
+
+### 21.1 OSI model (7 layers)
+
+| # | Layer | Role on the slide |
+|:-:|-------|-------------------|
+| 7 | **Application** | Human-computer interaction layer where applications access network services |
+| 6 | **Presentation** | Ensures data is in a usable format; data **encryption** occurs |
+| 5 | **Session** | Maintains connections; controls ports and sessions |
+| 4 | **Transport** | Transmits data using protocols including **TCP and UDP** |
+| 3 | **Network** | Decides which **physical path** the data will take |
+| 2 | **Data link** | Defines the **format** of data on the network |
+| 1 | **Physical** | Transmits the **raw bit stream** over the physical medium |
+
+### 21.2 Essential protocols
+
+| Protocol | Role |
+|----------|------|
+| **IP** (Internet Protocol) | Routes data packets from one machine to another |
+| **ICMP** (Internet Control Message Protocol) | Support for IP: error messages, routing assistance, debugging help. Used by `ping` |
+| **ARP** (Address Resolution Protocol) | Translates **IP addresses to hardware (MAC) addresses**. `arp -n` shows the table of MACs to IPs within a network (neighbors) |
+| **UDP** (User Datagram Protocol) | **Unverified, one-way** delivery |
+| **TCP** (Transmission Control Protocol) | **Reliable, full duplex, flow-controlled, error-corrected** conversations |
+
+### 21.3 Physical and link layers
+
+- **Physical layer:** the medium data is transmitted on: networking cables (**CAT 6** copper, **fiber** optical), **Wi-Fi** (radio signals).
+- **Link layer: MAC = Media Access Control**, addresses for use by hardware. One device can have **multiple MACs, one per NIC** (network interface card). Wi-Fi card and Ethernet each have one. IP addresses are assigned to network **interfaces**. MACs can be modified (spoofed) but must be unique on a network.
+- **Interface names (Linux):** `eth0` (first Ethernet card), `wlan0` (wireless), `lo` (localhost / loopback). **Windows:** full names such as Ethernet and Wi-Fi (and localhost). **Virtual systems:** `vEthernet`, `veth0`.
+- **Commands:** Linux `ifconfig`, `ip a`. Windows `ipconfig`, `ipconfig /all`, `Get-NetAdapter -Name * -IncludeHidden` (`ifIndex` helps with routing table parsing).
+
+### 21.4 Binary and IPv4 addresses
+
+Bit positions: 2^0 = 1, 2^1 = 2, 2^2 = 4, 2^3 = 8, 2^4 = 16, 2^5 = 32, 2^6 = 64, 2^7 = 128.
+
+**[calc] Slide exercise (8 bits):** 3 = `00000011`; 8 = `00001000`; 27 = `00011011` (16+8+2+1); 133 = `10000101` (128+4+1).
+
+- **IPv4:** 32-bit address in 4 bytes of 8 bits. You see `172.16.0.1`; really `10101100.00010000.00000000.00000001`. Every device on a network needs a unique address. **4,294,967,296** addresses (2^32). **NAT** helps "break" the uniqueness rule.
+- **IPv6:** drafted in **1998**. **8 groups of 4 hexadecimal digits** (`2001:0db8:0000:0000:0000:8a2e:0370:7334`, shortened with `::` to `2001:db8::8a2e:370:7334`). About 3.4 x 10^38 addresses. Each hex digit is **4 bits** (0-9, A-F = 10-15). The address is two 64-bit halves: the higher 64 bits are the **network** part (Global Unicast Address plus subnet ID), the lower 64 bits are the **client ID**.
+
+### 21.5 Hostname resolution
+
+To get xkcd.com you need a destination IP. Order:
+
+1. `/etc/hosts`
+2. **Local DNS cache** (last known IP)
+3. `/etc/resolv.conf` (which **nameservers** to contact)
+4. ISP / company managed nameservers
+5. If really lost: **root domain server** > servers for **top-level domains** (.com) > domain registrar > the name server with the record of the IP for that hostname.
+
+Tools: `nslookup hostname`, `nslookup IP`, Windows `ipconfig /displaydns`.
+
+**Hostnames:** `hostname` returns the computer's name (set in `/etc/hostname`, must be unique on the network). Linux: `hostnamectl set-hostname [name]` then `systemctl restart systemd-hostnamed`. Windows: System Properties or `WMIC computersystem where caption='currentname' rename newname` (restart to take effect).
+
+### 21.6 Ports and sockets
+
+- A **port** is a **16-bit number** that supplements an IP address to specify a communication channel. Valid ports: **1 to 65,535**. `/etc/services` defines (does not require) standard services and ports.
+- **Memorize:** **80 HTTP, 443 HTTPS, 22 SSH.** Also: SSH, SFTP, SCP = 22.
+- Programs binding to ports **below 1024** must run as **root** or have the system capability (to prevent impersonation of system services).
+- **Sockets / client-server networking:** programming guides are linked (Python, C, Java, C++). A game server is a multi-client server model.
+
+### 21.7 Packets and the IPv4 header
+
+- Messages are chunked into **packets**: a **header** and **data**. Networks can restrict packet size.
+
+| Header field | Meaning |
+|--------------|---------|
+| Version | IP version (4 or 6) |
+| IHL | Header length |
+| Total length | Datagram size (header + payload) |
+| Identification | Which packet in a sequence |
+| Flags + fragment offset | Whether the packet needs breaking down further |
+| **TTL** | How many **hops** the packet can make |
+| Protocol | TCP / UDP / ICMP |
+| Header checksum | Checks if the packet is error free |
+| Source address | Sender |
+| Destination address | Receiver |
+
+### 21.8 Network layer, subnets, routes
+
+- The internet is broken into smaller networks: **subnets**. Traffic crosses subnets via **routes**. Moving data from one subnet to another is a **router's** job (also called a **gateway**). `traceroute` / `tracert` shows the path.
+- **Subnet:** a connected group of hosts with IP addresses in a particular range. An address has a **network portion** (which logical network) and a **host portion** (a node on it). A subnet is defined by a **network prefix plus a subnet mask**.
+- **Netmask / subnet mask:** 32 bits. **1s = network portion (must be contiguous); 0s = host portion.**
+- **CIDR (Classless Inter-Domain Routing):** IP address / bit length of the network prefix (`/XX` = number of network bits).
+
+| Long form (mask) | CIDR |
+|------------------|------|
+| 255.0.0.0 | /8 |
+| 255.255.0.0 | /16 |
+| 255.240.0.0 | /12 |
+| 255.255.255.0 | /24 |
+| 255.255.255.192 | /26 |
+
+- **Special CIDRs:** every address on the internet = **0.0.0.0/0**. A single IPv4 address = **/32** (for example `129.21.67.34/32`).
+- Subnets are used to define groups of machines that are connected, and groups that are or are not allowed.
+- The slides have image-only or blank slides for subnet, AND truth table, and CIDR translation examples; the **AND** operation (1 AND 1 = 1, otherwise 0) is used to find the network address (**IP AND mask**).
+
+**[calc] Worked examples using the slide rules:**
+
+| Address | Mask bits | Network portion | Host bits | Total addresses |
+|---------|:---------:|-----------------|:---------:|----------------:|
+| 10.0.0.25/24 | 24 | 10.0.0 | 8 | 256 |
+| 10.0.0.25/26 | 26 | 10.0.0.0 to 10.0.0.63 block | 6 | 64 |
+| 172.16.5.9/12 | 12 | 172.16.0.0 to 172.31.255.255 | 20 | 1,048,576 |
+
+(Check: `255.255.255.192` = 11111111.11111111.11111111.11000000 = 26 ones. 25 AND 192 = 0 because 25 = 00011001 and 192 = 11000000, so the /26 network is 10.0.0.0.)
+
+### 21.9 Routing
+
+- Data travels a chain of subnets; at each **hop** the packet is told where to go next. **Routing** = looking up a network address in the **routing table** to forward the packet, plus building the table. **The route with the longest matching destination prefix is chosen.**
+- Commands: `ip route`, `route`, `netstat -rn`; Windows `route PRINT`; `traceroute hostname` / `tracert hostname`.
+
+**Routing table example from the slide** (AWS host 10.0.0.25):
+
+```
+$ ip route
+default via 10.0.0.1 dev eth0 proto dhcp src 10.0.0.25 metric 100
+10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.25
+10.0.0.1 dev eth0 proto dhcp scope link src 10.0.0.25 metric 100
+```
+
+| Reading it | Meaning |
+|------------|---------|
+| `default via 10.0.0.1` | Anything not matching another route goes to the **default gateway** 10.0.0.1 |
+| `10.0.0.0/24 dev eth0` | The local subnet (10.0.0.0 to 10.0.0.255) is reached directly on eth0 |
+| `10.0.0.1 dev eth0` | A host route to the gateway itself |
+| Flags `UG` / `U` / `UH` (in `netstat -rn` / `route`) | **U** up, **G** gateway, **H** host |
+
+### 21.10 Transport layer
+
+- Data transmission characteristics: **data integrity checking**, **source and destination ports**, specifications for breaking application data into packets, **reassembling packets** for the application (packets can arrive out of order). **TCP and UDP** are the most common protocols.
+
+### 21.11 Private addresses, NAT, PAT
+
+| Class | From | To | CIDR |
+|:-----:|------|----|------|
+| A | 10.0.0.0 | 10.255.255.255 | **10.0.0.0/8** |
+| B | 172.16.0.0 | 172.31.0.0 (slide; the range really runs to 172.31.255.255) | **172.16.0.0/12** |
+| C | 192.168.0.0 | 192.168.255.255 | **192.168.0.0/16** |
+
+- 10.x and 192.168.x are the most common.
+- **NAT (Network Address Translation) / PAT (Port Address Translation):** the Internet cannot use private IPs. NAT lets a **private subnet (many IPs) map to one public IP**. "This is how we survived the IPv4 shortage." The **border router** intercepts the packet, **replaces the source with a valid external IP** and (maybe) a different source port, and keeps a **table of mappings** of internal/external address and port pairs so it can reverse them when packets arrive.
+
+### 21.12 DHCP
+
+- **DHCP** lets clients **lease** (for a time frame): IP addresses and netmasks, **gateways (default routers)**, **DNS nameservers**, plus syslog, TFTP, WINS, X font, proxy, and NTP servers.
+- It can hand out IPs randomly, or use the system's **MAC** to assign a consistent IP. (The slide spells it "Dynamic Host Control Protocol".)
+
+### 21.13 Troubleshooting checklist (in order)
+
+1. Physical connectivity and a link light?
+2. Interface configured correctly?
+3. ARP tables show other hosts?
+4. Firewall on your local machine?
+5. Firewall anywhere between you and the destination?
+6. Do firewalls pass ICMP ping packets and responses?
+7. Can you ping localhost (**127.0.0.1**)?
+8. Can you ping other local hosts by IP?
+9. Is DNS working?
+10. Can you ping local hosts by hostname?
+11. Can you ping hosts on another network?
+12. Do high-level services (web, SSH) work?
+13. Did you really check the firewalls?
+
+### 21.14 Network tools
+
+| Tool | Purpose |
+|------|---------|
+| `ping` | Uses **ICMP** (see 21.2) |
+| `nmap -Pn hostname` | Port scanner / network exploration tool. `-Pn` = treat all hosts as online, **skip host discovery**. Also gives reverse DNS, OS guesses, device types, MAC addresses. Some admins disable it; it is useful on localhost |
+| `lsof` | Lists open files; everything looks like a file, even a communication port. Pipe to `grep` and look for `LISTEN` |
+| `netstat -lntup` | Listening ports: `-l` listening only, `-n` numeric ports, `-t` TCP, `-u` UDP, `-p` PID and process name |
+| `ss -lntup` | Same idea as netstat |
+| `lsof -nP -iTCP -sTCP:LISTEN` | Listing TCP listeners with numeric addresses |
+| `netstat -lntup \| grep :22` | Is port 22 taken? |
+| `ip` / `ifconfig` | Interfaces and addresses (`ip` is modern; `ifconfig` legacy) |
+| `ip route` / `route` | Routing table |
+| `nslookup` / `dig` | DNS queries |
+| `arp` | ARP table |
+| `iptables` / `nftables` | Firewall rules |
+| `traceroute` / `tracert` / `tracepath` | Path to a destination |
+| `curl` / `wget` | Transfer data |
+| `hostname` | System hostname |
+| Windows | Resource Monitor > Network; `netstat -anoy` |
+| `tcpdump` | Packet capture (links only on the slide) |
+
+**Port forwarding:** taking traffic sent out on a port on one system and redirecting it to another. Why: a machine with better specs runs the computation while another gets the graphical or terminal output (virtualized heavy software like Matlab or Solidworks; sending output to a local browser like **Jupyter**). Jupyter notebooks run on **port 8888** of localhost; a server install (like AWS) has no desktop browser, so you forward the port.
+
+**Socket:** combination of IP + port (+ protocol). **URL:** Uniform Resource Locator.
+
+---
+
+## 22. Firewalls and network security
+
+*Source: [W13]*
+
+### 22.1 Firewalls
+
+- Network firewalls apply to the **network as a whole**; your home router can have firewalls. **AWS:** instance-level firewalls with **Security Groups**; network-level firewalls with **Network ACLs** (ACL = Access Control List).
+
+| Policy | Idea | Pros | Cons |
+|--------|------|------|------|
+| **Blacklist (default-allow)** | All packets allowed **except** those on the blacklist | Flexible, less likely to impact services | Unexpected malicious traffic gets through |
+| **Whitelist (default-deny)** | All packets dropped or rejected **unless specifically allowed** | Safer network | Unexpected important traffic gets dropped |
+
+**Firewall actions on a packet:**
+
+| Action | Effect |
+|--------|--------|
+| **Allow** | Lets the packet through |
+| **Drop** | Blocks it **silently** |
+| **Reject** | Blocks it and **notifies the sender** |
+
+Criteria: source / destination IP or subnet, source / destination port, network interface.
+
+**Stateless vs stateful:** **stateless** filters check basic packet info (port, IP, protocol). **Stateful** filters keep records of connections and can tell whether a packet starts a new connection or belongs to an existing one. In iptables the four trackable states are **NEW, ESTABLISHED, RELATED, INVALID**.
+
+### 22.2 Security groups (AWS)
+
+- Manage rules for the overall network (VPC); a parallel to a network firewall appliance.
+- **Inbound rules:** allowed **subnet** and which **ports** might be listening in the network. Must be set for internal and external requests.
+- **Outbound rules:** what may go out and where (certain ports to certain sites, for example a request to an update site). **Outbound connections are allowed to get responses despite inbound rules.**
+
+### 22.3 iptables
+
+Five predetermined chains:
+
+| Chain | Applies to |
+|-------|------------|
+| **PREROUTING** | All packets **before** any routing decision |
+| **INPUT** | Packets that will be delivered **locally** (ingress) |
+| **FORWARD** | Packets that have been routed but are **not for local delivery** |
+| **OUTPUT** | Packets **sent by the local machine** (egress) |
+| **POSTROUTING** | All packets after all previous relevant chains |
+
+| Command | Meaning |
+|---------|---------|
+| `iptables -L` | List rules |
+| `iptables -P INPUT DROP` | `-P` = **policy**: default INPUT to DROP |
+| `iptables -flush` (as written) | Flush rules |
+| `iptables -A INPUT -s 10.0.0.25 -j DROP` | `-A` append to INPUT, `-s` source IP, `-j` what to do (DROP) |
+| `iptables -A INPUT -s 10.0.0.0/24 -p tcp --destination-port 25 -j DROP` | Drop that subnet's TCP traffic to port 25 |
+| `iptables -A INPUT -s 10.0.0.27 -j ACCEPT` | Allow a host |
+| `iptables -D INPUT 3` | `-D` delete rule number 3 |
+| `iptables -I INPUT -s 10.0.0.27 -j ACCEPT` | `-I` (capital i) **insert** |
+| `sudo iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT` | The SSH allow rule exercise |
+
+**[!]** You can **lock yourself out of SSH** if you DROP everything before allowing trusted SSH networks. Command-line iptables rules are **non-permanent** (like aliases) until you set the configuration to load on boot.
+
+### 22.4 Other defenses
+
+- **Fail2Ban:** scans **application log files** (Apache, SSH, FTP) and bans IPs showing malicious signs such as automated login attempts. Think **service level**.
+- **PSAD:** scans **iptables / ip6tables log messages** to detect (and optionally block) scans and suspect traffic such as DDoS or OS fingerprinting. Think **IP level**. Using both is fine.
+- **VPN (Virtual Private Network):** an organization with many locations connects them into one private network using a **secure, encrypted tunnel**; clients download a VPN client. **Split tunnel:** if the destination is on the organization's addresses, use the VPN; otherwise use the normal network.
+
+### 22.5 Malware vocabulary
+
+| Term | Definition |
+|------|------------|
+| **Virus** | Software that infects a computer, installs and copies itself to other computers without knowledge or permission; attaches to programs, data files, or a hard drive's boot sector |
+| **Malware** | Any software that could harm a system, interfere with or gather a user's data, or make the computer act without the owner's knowledge |
+| **Trojan horse** | Malware that installs software that seems okay but is hidden, creating **back doors** |
+| **Worm** | **Standalone** malicious software that **replicates itself** to spread, often over a network using security flaws |
+| **Spyware** | Gathers information about a person or organization without their knowledge (log keystrokes, credit card info) |
+| **Adware** | Automatically shows pop-ups and banner ads to earn revenue; not always malicious (if malicious it is spyware or malware) |
+
+**Signs of infection:** ongoing crashes and blue screens, slow performance, missing files, low storage, unexpected behavior, constant browser pop-ups, unidentifiable programs, increased network activity, disabled security software.
+
+### 22.6 Guidelines to network security
+
+- Only run services you need (an install may open a port).
+- Have a firewall that closes ports the outside world does not need.
+- Stay up to date and apply security patches immediately.
+- Use **long-term support** branches of software.
+- Do not create random accounts.
+- Avoid suspicious installation packages / executables.
+
+---
+
+## 23. Application-layer protocols: SSH, HTTP, HTTPS, certificates
+
+*Source: [W13]*
+
+### 23.1 Application layer
+
+The "language" that applications and servers use to communicate: **HTTP**, **TLS** (encryption protocols), **HTTPS** (HTTP + TLS), **FTP** (and **SFTP**).
+
+### 23.2 SSH, SFTP, SCP (port 22)
+
+- **scp** = secure copy. Send: `scp [-r] file ... [user@]host:[path]`. Get: `scp [-r] [user@]host:file path`. With a key: `scp -i demo-key.pem test.txt ubuntu@54.227.255.221:/home/ubuntu/test.txt`.
+- **sftp** = secure file transfer protocol, interactive: `sftp> help`, `put`, `get`.
+- Both use **SSH encryption** to create the secure tunnel.
+- **rsync:** network-enabled synchronization; common for backing up remote servers; uses SSH (so keys work); "sftp without the interaction".
+- See section 5.5 for the SSH client and server files.
+
+### 23.3 HTTP (port 80)
+
+- **Requests** come from the user agent (browser, search bot, `curl`, `wget`); the server sends **responses**.
+- **Flow:**
+  1. Client opens a **TCP connection**.
+  2. Client sends an HTTP message, for example `GET / HTTP/1.1` and `Host: developer.mozilla.org`, `Accept-Language: fr`.
+  3. The server has a service **listening on port 80** (apache2, nginx, react, flask) or is a proxy to a backend.
+  4. The server replies, for example `HTTP/1.1 200 OK` with headers (`Date`, `Server`, `Last-Modified`, `ETag`, `Accept-Ranges`, `Content-Length`, `Content-Type`).
+  5. The client reads the response. **POST** requests send data back to the server (like form filling).
+
+### 23.4 HTTPS (port 443)
+
+- **HTTPS = HTTP over TLS/SSL.** TLS = Transport Layer Security (the modern, correct term); SSL = Secure Sockets Layer. HTTPS adds **encryption, authentication, and integrity** to HTTP.
+- Standard for all websites. Browsers are pushing out HTTP-only (Google ranks HTTPS higher, Firefox has an HTTPS-only mode, **HTTP/2** requires HTTPS encryption).
+- **Scammers can get certificates for scam servers too.** In theory they are only prevented from impersonating domain names they do not own.
+
+### 23.5 Certificates and Certificate Authorities
+
+- A **Certificate Authority (CA)** maintains the certificate keys. Unlike the keys we create, **site certificates have an expiration date** and must be renewed (an expired certificate warning is the symptom).
+- When you request a cert you get a **key pair**: the **private key stays on the server**; the **public key is handed to connecting clients**. The browser checks whether the cert is valid.
+- **Three validation levels:**
+
+| Level | What it confirms |
+|-------|------------------|
+| **DV** (Domain Validation) | The requester **controls the domain name** |
+| **OV / IV** (Organization / Individual) | Includes the validated **name of the business (OV) or person (IV)** |
+| **EV** (Extended Validation) | Highest standard of trust, most effort by the CA. Only for **registered organizations**, not individuals; includes the validated organization name |
+
+### 23.6 SSH vs TLS/SSL
+
+| | TLS / SSL | SSH |
+|--|-----------|-----|
+| Purpose | Encrypting data between two computers | **Securely executing commands** on a server |
+| Authentication | Exchange of a **digital certificate** | Client verifies the **server**, **session key generation**, then client authentication |
+| Port | **443** | **22** |
+
+### 23.7 Cookies
+
+A cookie is information saved by your web browser. A site can place one so it recognizes your device later and remembers you ("Remember Me") and tracks you over time. Used for data collection and **persistent session management**. It is not evil, but it can be abused. Companies now must tell you if they use cookies.
+
+---
+
+## 24. Archives, compression and checksums
+
+*Source: [W13]*
+
+| Tool | Notes |
+|------|-------|
+| **zip** | Generic, quick to compress and unpack. Time efficient, not data efficient |
+| **gzip** (GNU zip) | Single file: `gzip filename`, undo with `gunzip filename` |
+| **tar** | **Bundles only, it does not compress.** Keeps file permissions |
+
+**tar flags:**
+
+| Command | Meaning |
+|---------|---------|
+| `tar cvf archive.tar files directories` | **c** create, **v** verbose, **f** the next argument is the archive's file name |
+| `tar xvf archive.tar` | **x** extract |
+| `tar tvf archive.tar` | **t** table of contents |
+| add **z** | Compress with **gzip** (`tar czvf archive.tar.gz ...`) |
+| add lowercase **j** | **bzip** |
+| add uppercase **J** | **xz** |
+
+Common combinations:
+```bash
+tar -czvf archive.tar.gz directory/     # create with gzip
+tar -xzvf archive.tar.gz                # extract
+tar -tzvf archive.tar.gz                # list
+```
+
+- **Tarring is a mash** (keeps file permissions, contents in plain form). **Compressing** is algorithmically changing the data to make it smaller (zip, gzip, bzip).
+- Compression maps patterns to a **dictionary**; small files see little compression (dictionary size may equal compressed size). **Lossless** = perfect recovery. **Lossy** (usually images) = some things lost.
+- **Torrent:** a file with a table of contents (names, folder structure, sizes, **hash values** for integrity) and a list of **trackers**, which help participants find each other in groups called **swarms**. You can get parts from "peers".
+
+**Checksums:** a sequence of numbers and letters used to check data for errors. If you know the original's checksum, a utility can confirm your copy is identical.
+
+| Algorithm | Size | Command (Linux) |
+|-----------|------|-----------------|
+| MD5 | 128-bit | `md5sum` |
+| SHA-1 | 160-bit | `sha1sum` |
+| SHA-256 | 256-bit | `sha256sum` |
+| SHA-512 | 512-bit | (slide lists only `md5sum`, `sha1sum`, `sha256sum`) |
+
+- MD5 and SHA-1 are fine for checking corruption or transfer integrity but are **not a guarantee** (different files have been given the same checksum). **SHA-256 is best practice** on the slide.
+- Windows: `Get-FileHash file_name -Algorithm MD5 / SHA1 / SHA256`.
+
+---
+
+## 25. System management and extra topics
+
+*Source: [W13]*
+
+| Topic | Key points |
+|-------|------------|
+| **Linux updates** | The package manager is the trusted source. `apt update`, `apt install`, `apt upgrade`, `apt list --upgradable`, `apt --only-upgrade install pkg`. You can also upgrade the kernel |
+| **Windows updates** | You can manage the timeframe but it will happen. Be aware of update sharing using bandwidth |
+| **dd and Clonezilla** | `dd` converts and copies a file; shines for copying **full disks**. **Clonezilla (DRBL)**: a custom Linux image with menus and a GUI over scripts that use `dd` and `rsync`; you must boot to it (useless in a VM) |
+| **RAID** | **R**edundant **A**rray of **I**ndependent **D**isks. Levels trade off reliability, availability, performance, capacity. Levels covered: **0, 1, 5, 6** (the slide gives no details) |
+| **Containers** | Install an OS and all software inside the container and run it anywhere. Containers make **user space a swappable component**: each shares the **host kernel** and usually the binaries and libraries. Reasons: bring your own environment, reproducible science, commercially supported code needing a particular environment, static environments, legacy code, complicated software stacks |
+| **Docker demo** | Create a Dockerfile; `docker build -t webtest:0.1 .` (`-t` tag, `.` where the Dockerfile is); `docker run -d -p 5000:80 webtest:0.1` (`-d` detach, `-p` bind a local port) |
+| **Cloud computing** | AWS, Google Cloud, Azure |
+| **Line endings** | Microsoft and Unix/Linux historically had different line endings (the slide says `\r` vs `\n`). A file with the wrong ones can cause a "bad interpreter" error on a script |
+| **Entropy** | `/dev/random` (truer random) vs `/dev/urandom` ("lazy"). Randomness matters more for machine learning and cryptography |
+| **Encrypting files** | **PGP** (Windows) / **GPG** (Linux) |
+| **ISO** | Image files (see section 14) |
+| **Cron / boot scripts** | See section 18.6 |
+| **Open source** | The Linux kernel is open source (GitHub torvalds/linux) |
+| **Games and practice sites** | OverTheWire Bandit, Command Line Murders (clmystery), Learn Git Branching, Oh My Git! |
+
+---
+
+## 26. Practice questions with answers
+
+Answers come straight from the slides unless marked **[calc]**. Cover the answer, answer out loud, then check.
+
+### 26.1 Foundations (sections 1 to 6)
+
+1. **What is the difference between a terminal, a console, and a shell?** Terminal: a program giving a text interface (GNOME Terminal). Console: a physical or virtual device for text interaction (cmd.exe, PowerShell, TTYs). Shell: the command interpreter that executes commands and scripts (bash, zsh).
+2. **Which kernel does each use: Windows, Mac, Linux?** Windows NT, XNU, the Linux kernel (Linux distributions sit on top of it).
+3. **What does `$` vs `#` in a prompt mean?** `$` = normal user; `#` = root.
+4. **Which is the manual for commands not covered by `help`?** `man`.
+5. **How do you leave vim without saving?** `Esc`, then `:q!`.
+6. **What do `.` and `..` mean, and what is the parent of `/`?** `.` = this directory; `..` = the parent. The top-level directory is its own parent.
+7. **Give an absolute and a relative path for the same file** `my_file.txt` in `class-examples` under `/home/ubuntu`. Absolute: `/home/ubuntu/class-examples/my_file.txt`. Relative (from `/home/ubuntu`): `class-examples/my_file.txt`.
+8. **[calc] Decode `-rwxr-xr--`.** Regular file; owner rwx (7); group r-x (5); other r-- (4) = `754`.
+9. **[calc] What does `chmod 640 file` give?** Owner rw- (6), group r-- (4), other none (0): `-rw-r-----`.
+10. **What does `chmod go-rw file` do?** Removes read and write from group and other.
+11. **Which command creates a user and their home directory?** `adduser` (the "good" one). `useradd` needs every option added by hand.
+12. **Which two commands change a file's owner and its group?** `chown` and `chgrp`.
+13. **Where are password hashes kept, and why not `/etc/passwd`?** `/etc/shadow`; passwords are not stored in plain text. `/etc/passwd` lists locally made accounts.
+14. **What do you use to define which commands a user may run with sudo?** `/etc/sudoers`.
+15. **What permissions must a private key have, and what is the command?** Only the owner can read and write: `chmod 600 key`.
+16. **Write the ssh command to log into an AWS instance with a key.** `ssh -i my_key_file ubuntu@AWS_PUBLIC_IP`.
+17. **Public key vs private key analogy?** Public key = the lock on the remote system; private key = the key that opens it (stays with you).
+18. **Which file on the server lists the public keys allowed to log in?** `~/.ssh/authorized_keys`. (`known_hosts` on the client stores server keys from first connection.)
+19. **Git: which command downloads, which saves a checkpoint, which uploads?** `git clone`; `git commit`; `git push`.
+20. **Why does git keep asking for your password on every push?** You cloned with HTTPS instead of SSH. Change the remote URL or re-clone with SSH.
+21. **What is HEAD?** A pointer to where you are, usually the latest commit of the branch.
+22. **How do you resolve a merge conflict?** Edit the marked file, `git add` it, `git commit -a -m "..."`, `git push`.
+
+### 26.2 Shell tools and scripting (sections 7 to 11)
+
+23. **`locate` vs `find`?** `locate` uses a file database that may be out of date; `find` searches live (by name, size, type, permission).
+24. **What does `type` do and what does it not work on?** Shows the type of a command or alias; does not work on files and folders.
+25. **What do `head`, `tail`, and `tail -f` show?** First 10 lines, last 10 lines, new lines as they are written.
+26. **`echo` vs `printf`?** `echo` adds the newline; `printf` needs `\n` written.
+27. **What are file descriptors 0, 1, 2?** stdin, stdout, stderr.
+28. **Save only errors from `cd nowhere` to a file.** `cd nowhere 2> errors`.
+29. **Send both stdout and stderr of `cmd` to `out.txt`.** `cmd > out.txt 2>&1` (or `cmd &> out.txt`).
+30. **What does `tee` do?** Copies stdin to both stdout and a file, so the pipeline continues.
+31. **What is a here-string?** `command <<< input` feeds the command a string.
+32. **Name the four ways to run a script.** `source script` / `. script`; `bash script`; `./script` with `#!` and execute permission; by name from anywhere after adding its folder to `PATH`.
+33. **Difference between sourcing and executing a script?** Source runs in the current shell (changes stay). Executing opens a new shell (changes lost when it closes).
+34. **What does `#!/usr/bin/env python3` do?** Runs the file with a Python interpreter found via PATH by `env`.
+35. **What are `$0`, `$1`, `$#`, `$@`?** Script name; first argument; number of arguments; all arguments.
+36. **Double quotes vs single quotes with `$var`?** Double quotes expand `$var`; single quotes print it literally.
+37. **Backticks vs `$()`?** Both are command substitution; `$()` is the better way.
+38. **What do `$OPTARG` and `$OPTIND` hold in getopts?** The current option's argument; the index of the next argument to process.
+39. **Which file holds aliases, and which holds environment variable definitions?** `.bashrc` (aliases, bash-specific); `.profile` (whole-session items such as environment variables).
+40. **How do you make a script run by name from anywhere?** Put it in a directory on `PATH` (or add the directory with `export PATH=...`, made permanent in `.profile`), and make it executable.
+41. **You break PATH. How do you fix it?** Disconnect and reconnect: the `export` was temporary for that shell (before adding it to `.profile`).
+42. **When do you need `grep -E`?** For extended features like `{}` and `+`. If a pattern is not working, try `-E`.
+43. **[calc] What does `grep -E "^\w{5}$"` match?** Lines of exactly five word characters.
+44. **Which tool is "find", which is "find and replace"?** grep is find; sed is find and replace; awk does much more.
+45. **What does the `g` in `sed 's/a/b/g'` do?** Replaces all instances on each line.
+46. **[calc] On the employee data, print the names of managers.** `awk '$2 ~ /manager/ { print $1 }' employee.txt` gives ajay, varun, amit.
+47. **How do you set the input and output field separators to commas in awk?** `awk -F ',' -v OFS=","`.
+
+### 26.3 Hardware, boot, VMs (sections 12 to 14)
+
+48. **CPU stages?** Fetch, decode, execute.
+49. **Which cache is fastest and which is largest?** L1 is fastest and smallest; L3 is largest and slowest.
+50. **Volatile memory?** RAM.
+51. **Integrated vs dedicated GPU?** Integrated is built into the CPU; dedicated has its own VRAM.
+52. **Northbridge vs southbridge?** Northbridge: CPU, RAM, PCIe connections. Southbridge: BIOS, USB, SATA, PCI.
+53. **HDD vs SSD: which fails noisily, which lasts longer?** HDD makes noise (easier to detect failure) and still has greater longevity (stable environment).
+54. **Put these in boot order:** bootloader, POST, kernel, BIOS/UEFI, OS processes. CPU powers on > BIOS/UEFI > POST > bootloader > kernel > OS processes.
+55. **BIOS vs UEFI: release year, partition table, disk limit?** BIOS 1981, MBR, 2.2 TB. UEFI 2002, GPT, 9,400,000,000 TB; adds network boot and Secure Boot.
+56. **What is the boot sector signature?** `0x55 0xAA` in the last two bytes of the 512-byte sector.
+57. **Which bootloaders belong to Windows and Linux?** BOOTMGR (Vista and later; NTLDR earlier) and GRUB.
+58. **Name the four jobs of the kernel.** Memory management, process management, device drivers, system calls and security.
+59. **User space vs kernel space; how does a user process reach the kernel?** Separate regions; user processes use **system calls**.
+60. **What does the `-rc` in a kernel version mean?** Pre-release (release candidate).
+61. **Type 1 vs type 2 hypervisor?** Type 1 (bare metal) runs on hardware (AWS, Google Cloud). Type 2 (hosted) runs inside an OS (VirtualBox) and has higher latency.
+62. **What is an ISO?** A complete copy of everything on an optical disc as one file, used as installation media.
+63. **Why does a new VM skip its disk on first boot?** The disk has no partition table with a bootable partition, so it goes to the ISO.
+64. **VM vs container?** A VM needs a full OS; a container packages the app plus dependencies and shares the host kernel.
+
+### 26.4 Disks and filesystems (sections 15 and 16)
+
+65. **[calc] How many bits are in 512 bytes?** 4,096.
+66. **kB vs KiB?** 1 kB = 1,000 bytes; 1 KiB = 1,024 bytes.
+67. **Block vs character device examples?** Block: HDD, SSD, NVMe, USB, CD. Character: `/dev/null`, `/dev/zero`, `/dev/random`, printers.
+68. **MBR vs GPT: partitions and capacity?** MBR: 4 primary partitions (extended for more), 2 TB. GPT: 128 partitions, about 9.4 ZB.
+69. **Which tool is MBR-only, GPT-only, both, and which applies changes immediately?** `fdisk` (MBR), `gdisk` (GPT), `parted` (both; changes are immediate with no review).
+70. **What is the protective MBR?** At LBA 0 of a GPT disk; one partition of type `0xEE` for legacy tool compatibility.
+71. **What three things make a disk useful?** Partition table, partitions, filesystem (then mount it).
+72. **Sector sizes?** 512 B (HDD), 2048 B (CD/DVD), 4096 B (Advanced Format).
+73. **Why use a UUID in fstab?** Device names can change; the UUID is stable. Find it with `blkid`.
+74. **List the six fstab fields.** UUID/device/label; mount point; type; options; dump (usually 0); fsck order (1 root, 2 others, 0 disabled).
+75. **What does `df` show vs `du`?** `df`: filesystem disk usage; `du`: file space usage (what is hogging space).
+76. **What does an inode contain, and does it hold the file name?** Metadata: owner, permissions, type, size, times, data block locations. The **name** is in the directory entry (dentry), not the inode.
+77. **How do you see inode numbers and inode usage?** `ls -li`, `stat file`, `df -ih /`.
+78. **Hard link vs soft link vs copy vs move?** Hard link: another name, same inode and blocks. Soft link: own inode pointing to a name. Copy: new inode and blocks. Move: new name, same inode.
+79. **Can you run out of inodes with free space?** Yes, by creating a huge number of empty files.
+80. **Why unmount before removing a drive?** Changes sit in RAM until synced; `umount` makes the kernel synchronize.
+81. **What is a journaling filesystem for?** Recording pending writes so partial writes can be repaired after a power loss (ext3 added it).
+82. **Why must a filesystem be unmounted before `fsck`?** Running it on a mounted one can cause the conflict you are trying to fix.
+83. **Which special filesystem lists processes?** `/proc` (one numbered directory per process).
+84. **What is swap and what are its two forms?** Disk area for memory pages; a partition or a file. Windows calls it the paging file.
+
+### 26.5 Processes and services (sections 17 to 19)
+
+85. **PID of init?** 1. In Ubuntu init is systemd.
+86. **Which `ps` command shows PPID, PID, command, user, tty, state?** `ps ao ppid,pid,command,user,tty,stat`.
+87. **STAT letters: R, S, D, T, Z, <, N?** Running, sleeping, uninterruptible (I/O) sleep, stopped, zombie, high priority, low priority (nice).
+88. **What do fork, exec, exit, wait do?** fork: copy of parent; exec: replace the program; exit: terminate with a status; wait: parent waits for child and gets the status.
+89. **Zombie vs orphan?** Zombie: terminated child not yet waited on by its parent. Orphan: parent died first; init adopts it.
+90. **SIGTERM vs SIGKILL vs SIGINT vs SIGSTOP vs SIGHUP?** Terminate with cleanup (default); kill with no cleanup (`-9`); Ctrl + C; stop (Ctrl + Z); terminal closed.
+91. **Run a job in the background and bring it back.** `cmd &`, then `fg %1`; or Ctrl + Z then `bg`. List with `jobs -l`.
+92. **Is a job number the same as a PID?** No.
+93. **Which screen keys detach and kill a session?** Ctrl + a d; Ctrl + a k.
+94. **What does `mkfifo` create and how is it different from `|`?** A named pipe that exists in the filesystem.
+95. **Daemon vs service?** A daemon is a background process working autonomously; a service is a background process started/stopped by circumstances.
+96. **Commands to start now, start at boot, reload config, and see logs for a unit.** `systemctl start`, `systemctl enable`, `systemctl reload`, `journalctl -u unit`.
+97. **How do you see logs of only the last boot?** `journalctl -b`.
+98. **Where do unit files live and what do you run after creating one?** `/etc/systemd/system/`; `systemctl daemon-reload`, then `systemctl enable unit`.
+99. **What is a context switch?** The CPU interrupts a process at the end of its time slice, the kernel saves its state and loads the next process.
+100. **Hyper-threading ratio?** One physical core = two threads (logical cores).
+101. **What does `renice` change?** Niceness of a process (priority), range -20 to 20.
+102. **Minor vs major page fault?** Minor: page is in RAM but not mapped. Major: page must be fetched from disk.
+103. **What must happen to data before the CPU can process it?** It must be stored in a register.
+
+### 26.6 Compiling and networking (sections 20 to 24)
+
+104. **Four compile steps and their file types?** Preprocess (`.i`), compile to assembly (`.s`), assemble (`.o`), link (executable).
+105. **Which gcc flags stop after each stage?** `-E`, `-S`, `-c`; full link with `-o`.
+106. **Static vs dynamic libraries?** Static: functions copied into the executable. Dynamic: only the library name is placed in the binary (gcc default).
+107. **What does `ldd` do?** Prints a program's shared library dependencies.
+108. **JDK vs JRE vs JVM?** Development kit (includes JRE); runtime environment; the machine that runs bytecode.
+109. **Linux vs Windows executable format?** ELF vs EXE.
+110. **Makefile target, prerequisite, action?** Target: what to build; prerequisites: what it needs; actions: the commands.
+111. **Which target runs on plain `make`?** The first one.
+112. **OSI layers 1 to 7 in order?** Physical, Data link, Network, Transport, Session, Presentation, Application.
+113. **ARP does what?** Translates IP addresses to hardware (MAC) addresses.
+114. **Which two protocols sit at the transport layer?** TCP and UDP.
+115. **[calc] How many addresses are in a /26 and a /24?** 64 and 256 (total, before reserved addresses).
+116. **Which CIDR is 255.240.0.0?** /12.
+117. **What are the private ranges?** 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.
+118. **NAT in one line?** A border router maps many private addresses to one public address, tracking address/port pairs.
+119. **In what order is a hostname resolved?** `/etc/hosts`, DNS cache, `/etc/resolv.conf` nameservers, ISP nameservers, then root > TLD > registrar > authoritative server.
+120. **What ports must you memorize?** 80 HTTP, 443 HTTPS, 22 SSH.
+121. **Why do ports below 1024 need root?** To prevent impersonation of system services.
+122. **Allow vs drop vs reject?** Allow passes; drop blocks silently; reject blocks and tells the sender.
+123. **Blacklist vs whitelist?** Default-allow vs default-deny.
+124. **Name the iptables chains.** PREROUTING, INPUT, FORWARD, OUTPUT, POSTROUTING.
+125. **Which iptables command appends a rule and which inserts one?** `-A` append, `-I` insert; `-D` deletes; `-P` sets the policy.
+126. **Fail2Ban vs PSAD?** Fail2Ban: service-level, watches application logs. PSAD: IP-level, watches iptables logs.
+127. **In an AWS security group, do outbound replies need an inbound rule?** No: outbound connections are allowed to get responses despite inbound rules.
+128. **HTTP vs HTTPS?** HTTPS is HTTP over TLS/SSL: encryption, authentication, integrity. Port 443.
+129. **DV vs OV vs EV certificates?** Domain control; validated organization or individual name; highest standard, registered organizations only.
+130. **SSH vs TLS?** SSH (port 22) executes commands securely; TLS (port 443) encrypts web data.
+131. **Which tar flags: create, extract, list, gzip, bzip, xz?** `c`, `x`, `t`, `z`, `j`, `J` (with `v` verbose and `f` file).
+132. **Which checksum is best practice?** SHA-256.
+133. **Does tar compress?** No, it only bundles (add `z`, `j`, or `J` to compress).
+134. **Command to find which program uses port 22?** `netstat -lntup | grep :22` (or `ss -lntup`, or `lsof`).
+
+---
+
+## 27. One-page cheat sheet + must-memorize lists
+
+| Area | Remember |
+|------|----------|
+| **Prompt** | `name@system:~/folder$` and `$` user vs `#` root |
+| **Permissions** | r=4 w=2 x=1; owner, group, other; `chmod 600 key`; `chown`, `chgrp` |
+| **Users** | `adduser` (good), `useradd` (bad), `/etc/passwd`, `/etc/shadow`, `/etc/group`, `/etc/sudoers` |
+| **SSH** | `ssh -i key ubuntu@IP`; private key `600`; `authorized_keys` (server), `known_hosts` and `config` (client) |
+| **Git** | clone, add, commit (-a -m), push, pull, status, branch, checkout, merge; conflicts: edit, add, commit, push |
+| **Redirection** | `>` `>>` `<` `2>` `2>&1` `&>` `\|` `tee`; 0 stdin, 1 stdout, 2 stderr |
+| **Run scripts** | source / `.`; `bash x`; `./x` with `#!`; by name via PATH |
+| **Bash** | `$0 $1 $# $@`; `[[ ]]`; `read -s`; for / while / case; `$( )`; getopts (`$OPTARG`, `$OPTIND`) |
+| **Quotes** | `"..."` expands `$`; `'...'` literal |
+| **Startup files** | `.bashrc` (bash, aliases); `.profile` (session, env vars) |
+| **grep / sed / awk** | find / find and replace / columns (`-F`, `-v OFS`, `gsub`); `grep -E` |
+| **Hardware** | CPU fetch-decode-execute; L1 fastest; RAM volatile; HDD magnetic platters; SSD cells; GPU integrated vs dedicated |
+| **Boot** | CPU, BIOS/UEFI, POST, bootloader (GRUB / BOOTMGR), kernel, init (systemd, PID 1) |
+| **BIOS vs UEFI** | 1981 MBR 2.2 TB 16-bit vs 2002 GPT 9.4e9 TB 32/64-bit, Secure Boot |
+| **Kernel jobs** | memory, processes, device drivers, system calls and security |
+| **Hypervisor** | Type 1 bare metal; Type 2 hosted (VirtualBox) |
+| **MBR vs GPT** | 4 primary / 2 TB / `0x55AA` vs 128 / 9.4 ZB / protective MBR `0xEE`, backup header; `fdisk`, `gdisk`, `parted` |
+| **Devices** | block (disks), character (`/dev/null`, `zero`, `random`), pipe, socket; `/dev/sd*`, `xvd*`, `nvme*` |
+| **Filesystem** | superblock, inode (metadata), dentry (name to inode), block (data); `mkfs`, `mount`, `umount`, `blkid`, `df`, `du`, `fsck` |
+| **Links** | hard = same inode; soft = own inode pointing to a name; copy = new inode; move = new name |
+| **fstab** | device/UUID, mount point, type, options, dump (0), fsck (1 root, 2 others, 0 off) |
+| **Processes** | PID, PPID, state R S D T Z < N; fork, exec, exit, wait; zombie vs orphan |
+| **Signals** | SIGHUP, SIGINT (Ctrl + C), SIGTERM (default), SIGKILL (-9), SIGSTOP (Ctrl + Z) |
+| **Jobs** | `&`, `jobs -l`, `fg`, `bg`, `kill %n`; screen (Ctrl + a d); tmux |
+| **systemd** | `systemctl` start / stop / reload / restart / enable / status; `journalctl -u`, `-b`, `--since` |
+| **CPU** | context switch, time slicing, SMP, hyper-threading (1 core = 2 threads), `renice` |
+| **Memory** | pages, page table, MMU, swap; minor vs major page fault |
+| **Compile** | preprocess `.i` > compile `.s` > assemble `.o` > link; static vs dynamic; ELF vs EXE; `ldd` |
+| **make** | `target: prerequisites` then actions; first target = default |
+| **OSI** | 1 Physical, 2 Data link, 3 Network, 4 Transport, 5 Session, 6 Presentation, 7 Application |
+| **IP** | IPv4 32-bit (4,294,967,296); IPv6 128-bit, 8 hex groups; private 10/8, 172.16/12, 192.168/16 |
+| **CIDR** | /8 255.0.0.0, /12 255.240.0.0, /16 255.255.0.0, /24 255.255.255.0, /26 255.255.255.192; 0.0.0.0/0 all, /32 one host |
+| **Ports** | 80 HTTP, 443 HTTPS, 22 SSH/SFTP/SCP; below 1024 needs root |
+| **Resolution order** | `/etc/hosts`, cache, `/etc/resolv.conf`, ISP DNS, root > TLD > registrar |
+| **Firewall** | allow / drop / reject; blacklist vs whitelist; stateless vs stateful; iptables chains; AWS security groups (inbound / outbound) |
+| **Compression** | tar bundles; `czvf` gzip, `j` bzip, `J` xz; `cvf` create, `xvf` extract, `tvf` list |
+| **Checksums** | MD5 128, SHA-1 160, SHA-256 256 (best practice), SHA-512 512 |
+
+### difficult stuff
+
+- **[!]** Order in `2>&1 > file` vs `> file 2>&1` is not the same.
+- **[!]** `parted` applies changes immediately; `fdisk` and `gdisk` let you review first.
+- **[!]** A job number is not a PID.
+- **[!]** A hard link shares an inode; a soft link has its own inode.
+- **[!]** `locate` uses a database that may be stale.
+- **[!]** `type` does not work on files or folders.
+- **[!]** The bootloader (not the BIOS) loads the kernel into RAM.
+- **[!]** `SIGTERM` is the default `kill`; `SIGKILL` (`-9`) skips cleanup.
+- **[!]** Only **single quotes** keep `$var` literal.
+- **[!]** Running `fsck` on a mounted filesystem can cause the conflict you are trying to fix.
+- **[!]** Private keys need `600` (or `400`); `~/.ssh` needs `700`; `authorized_keys` needs `600`.
+- **[!]** `uniq` only removes **adjacent** duplicates — sort first.
+- **[!]** Ports below 1024 require root (or capability) to bind.
+- **[!]** Outbound replies in AWS security groups do **not** need an inbound rule.
+
+### Must-memorize lists
+
+**Ports**
+- 22 SSH / SFTP / SCP
+- 80 HTTP
+- 443 HTTPS
+- (also useful: 25 SMTP, 53 DNS, 8888 Jupyter)
+
+**Signals**
+- 1 SIGHUP, 2 SIGINT (Ctrl+C), 9 SIGKILL, 15 SIGTERM (default), SIGSTOP (Ctrl+Z)
+
+**Private address ranges**
+- 10.0.0.0/8
+- 172.16.0.0/12
+- 192.168.0.0/16
+
+**Key file locations**
+| Path | Purpose |
+|------|---------|
+| `/etc/passwd` | Local user accounts |
+| `/etc/shadow` | Password hashes |
+| `/etc/group` | Groups |
+| `/etc/sudoers` | sudo rules |
+| `/etc/fstab` | Automount table |
+| `/etc/hostname` | Hostname |
+| `/etc/resolv.conf` | DNS nameservers |
+| `/etc/ssh/sshd_config` | SSH server config |
+| `~/.ssh/authorized_keys` | Public keys allowed to log in |
+| `~/.ssh/known_hosts` | Server host keys (client) |
+| `~/.ssh/config` | Client SSH config |
+| `/proc/` | Process and kernel info |
+| `/var/log/` | Logs |
+
+**Permission quick math**
+- r=4, w=2, x=1
+- 7=rwx, 6=rw-, 5=r-x, 4=r--, 0=---
+- Common: 600 (key), 644 (file), 755 (dir/script), 700 (private dir)
+
+**Boot order (cold)**
+1. Power button
+2. CPU powers on → BIOS/UEFI
+3. POST
+4. Bootloader (GRUB / BOOTMGR) loads kernel into RAM
+5. Kernel takes control → starts init/systemd (PID 1)
+
+**Four ways to run a script**
+1. `source script` or `. script` (current shell)
+2. `bash script`
+3. `./script` (needs shebang + execute bit)
+4. By name if directory is on PATH
